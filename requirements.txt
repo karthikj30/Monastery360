@@ -1,0 +1,15 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+Flask-Babel
+Werkzeug
+SQLAlchemy
+python-dotenv
+email-validator
+requests
+pywhatkit
+flask-migrate
+flask-mail
+schedule
+gunicorn

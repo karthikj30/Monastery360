@@ -1,0 +1,48 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.env.*
+venv/
+.venv/
+ENV/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Caches and test artifacts
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+
+# Logs
+*.log
+email.log
+project/email.log
+
+# Databases
+*.db
+project/*.db
+project/**/database.db
+
+# Flask instance data
+instance/
+project/instance/
+
+# IDE/editor
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db

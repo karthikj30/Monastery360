@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: monastery360
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app --chdir project
+    autoDeploy: true
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASSWORD
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: GNEWS_API_KEY
+        sync: false
+    disk:
+      name: sqlite-data
+      mountPath: /opt/render/project/src/project/instance
+      sizeGB: 1
+

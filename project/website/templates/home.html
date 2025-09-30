@@ -1,0 +1,648 @@
+{% extends "base.html" %}
+{% block title %}Monastery360 {% endblock %}
+{% block content %}
+<style>
+  /* Parallax Hero (scoped) */
+  #parallax-hero .main { position: fixed; background:#fff; width:100vw; height:100vh; top:0; left:0; z-index: 3; pointer-events: none; }
+  #parallax-hero .scrollDist { width:100%; height:200%; }
+  #parallax-hero svg { display:block; width:100%; height:auto; }
+  #parallax-hero text { font-family: 'Montserrat', sans-serif; font-weight:900; font-size:99px; }
+  #parallax-hero .arrow { pointer-events:none; }
+  #parallax-hero { position: relative; z-index: 3; }
+  #parallax-hero #arrowBtn { pointer-events: all; }
+  /* Ensure navbar is above hero */
+  nav.navbar { position: relative; z-index: 5; }
+  /* Spacer to start content below full-screen hero */
+  .hero-spacer { height: 100vh; }
+  /* Hide travel section until revealed */
+  .travel-section { opacity: 0; visibility: hidden; }
+
+  /* Smooth Scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .travel-section {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .swiper {
+    width: 100%;
+    padding-top: 50px;
+    padding-bottom: 50px;
+  }
+
+  .swiper-slide {
+    width: 300px;
+    height: 400px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    filter: blur(1px);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: self-start;
+  }
+
+  .swiper-slide-active {
+    filter: blur(0px);
+  }
+
+  .swiper-pagination-bullet,
+  .swiper-pagination-bullet-active {
+    background: #fff;
+  }
+
+  .swiper-slide span {
+    text-transform: uppercase;
+    color: #fff;
+    background: #1b7402;
+    padding: 7px 18px 7px 25px;
+    display: inline-block;
+    border-radius: 0 20px 20px 0px;
+    letter-spacing: 2px;
+    font-size: 0.8rem;
+    font-family: "Open Sans", sans-serif;
+  }
+
+  .swiper-slide h2 {
+    color: #fff;
+    font-family: "Roboto", sans-serif;
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin-bottom: 15px;
+    padding: 25px 45px 0 25px;
+  }
+
+  .swiper-slide p {
+    color: #fff;
+    font-family: "Roboto", sans-serif;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    padding: 0 25px 35px 25px;
+  }
+
+  .swiper-slide svg {
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    margin-right: 7px;
+  }
+
+  .swiper-slide--winter {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Rumtek monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--winter1 {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Pemayangtse Monastery.jpg') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--spring {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Enchey Monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--spring2 {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Tsuk La Khang Monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--monsoon1 {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Phensang monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--monsoon2 {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Lingdum Monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--autumn1 {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Tashiding monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--diwali {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Do-Drul Chorten.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  .swiper-slide--christmas {
+    background: linear-gradient(to top, #0f2027, #203a4300, #2c536400),
+      url("{{ url_for('static', filename='Gonjung monastery.png') }}") no-repeat 50% 50% / cover;
+  }
+
+  /* Add seasonal color themes */
+  .swiper-slide--winter span { background: #2196F3; }
+  .swiper-slide--spring span { background: #4CAF50; }
+  .swiper-slide--spring2 span { background: #8BC34A; }
+  .swiper-slide--monsoon span { background: #009688; }
+  .swiper-slide--autumn span { background: #FF5722; }
+  .swiper-slide--diwali span { background: #FFC107; }
+  .swiper-slide--christmas span { background: #E91E63; }
+</style>
+
+<!-- Parallax SVG Hero -->
+<section id="parallax-hero">
+  <div class="scrollDist"></div>
+  <div class="main">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <mask id="m">
+        <g class="cloud1">
+          <rect fill="#fff" width="100%" height="801" y="799" />
+          <image xlink:href="https://assets.codepen.io/721952/cloud1Mask.jpg" width="1200" height="800"/>
+        </g>
+      </mask>
+
+      <image class="sky" xlink:href="https://assets.codepen.io/721952/sky.jpg"  width="1200" height="590" />
+      <image class="mountBg" xlink:href="https://assets.codepen.io/721952/mountBg.png" width="1200" height="800"/>
+      <image class="mountMg" xlink:href="https://assets.codepen.io/721952/mountMg.png" width="1200" height="800"/>
+      <image class="cloud2" xlink:href="https://assets.codepen.io/721952/cloud2.png" width="1200" height="800"/>
+      <image class="mountFg" xlink:href="https://assets.codepen.io/721952/mountFg.png" width="1200" height="800"/>
+      <image class="cloud1" xlink:href="https://assets.codepen.io/721952/cloud1.png" width="1200" height="800"/>
+      <image class="cloud3" xlink:href="https://assets.codepen.io/721952/cloud3.png" width="1200" height="800"/>
+      <text fill="#fff" x="350" y="200">EXPLORE</text>
+      <polyline class="arrow" fill="#fff" points="599,250 599,289 590,279 590,282 600,292 610,282 610,279 601,289 601,250" />
+
+      <g mask="url(#m)">
+        <rect fill="#fff" width="100%" height="100%" />
+        <text x="350" y="200" fill="#162a43">FURTHER</text>
+      </g>
+
+      <rect id="arrowBtn" width="100" height="100" opacity="0" x="550" y="220" style="cursor:pointer"/>
+    </svg>
+</div>
+</section>
+
+<!-- GSAP + Plugins for Parallax Hero -->
+<script src='https://unpkg.com/gsap@3/dist/gsap.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/ScrollToPlugin.min.js'></script>
+<script>
+  // Parallax timeline (scoped to #parallax-hero)
+  (function(){
+    var container = document.getElementById('parallax-hero');
+    if(!container) return;
+    var q = function(sel){ return container.querySelector(sel); };
+    gsap.set(q('.main'), {position:'fixed', background:'#fff', width:'100vw', height:'100vh', top:0, left:0, x:0});
+    gsap.set(q('.scrollDist'), {width:'100%', height:'200%'});
+    gsap.timeline({scrollTrigger:{trigger:q('.scrollDist'), start:'top top', end:'bottom bottom', scrub:1}})
+        .fromTo(q('.sky'), {y:0},{y:-200}, 0)
+        .fromTo(container.querySelectorAll('.cloud1'), {y:100},{y:-800}, 0)
+        .fromTo(q('.cloud2'), {y:-150},{y:-500}, 0)
+        .fromTo(q('.cloud3'), {y:-50},{y:-650}, 0)
+        .fromTo(q('.mountBg'), {y:-10},{y:-100}, 0)
+        .fromTo(q('.mountMg'), {y:-30},{y:-250}, 0)
+        .fromTo(q('.mountFg'), {y:-50},{y:-600}, 0);
+
+    var arrowBtn = q('#arrowBtn');
+    if (arrowBtn) {
+      arrowBtn.addEventListener('mouseenter', function(){ gsap.to(q('.arrow'), {y:10, duration:0.8, ease:'back.inOut(3)', overwrite:'auto'}); });
+      arrowBtn.addEventListener('mouseleave', function(){ gsap.to(q('.arrow'), {y:0, duration:0.5, ease:'power3.out', overwrite:'auto'}); });
+      arrowBtn.addEventListener('click', function(){ gsap.to(window, {scrollTo:innerHeight, duration:1.5, ease:'power1.inOut'}); });
+    }
+  })();
+</script>
+
+<!-- Spacer so the content begins below the full-screen hero -->
+<div class="hero-spacer"></div>
+
+<!-- Travel Section with Swiper Slider -->
+<section class="travel-section">
+  <div class="swiper">
+    <div class="swiper-wrapper">
+      <!-- Sikkim and Himalayan Festivals -->
+      <div class="swiper-slide swiper-slide--spring2" onclick="bookPackage('Losar (New Year, harvest)', 'Sikkim', 'Festival')">
+        <span>Festival</span>
+        <div>
+          <h2>Losar (New Year, harvest)</h2>
+          <p>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Sikkim
+          </p>
+        </div>
+      </div>
+
+      <div class="swiper-slide swiper-slide--monsoon1" onclick="bookPackage('Saga Dawa (Buddha\'s enlightenment)', 'Sikkim', 'Festival')">
+        <span>Festival</span>
+        <div>
+          <h2>Saga Dawa (Buddha's enlightenment)</h2>
+          <p>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Sikkim
+          </p>
+        </div>
+      </div>
+
+      <div class="swiper-slide swiper-slide--autumn1" onclick="bookPackage('Losoong (harvest festival)', 'Sikkim', 'Festival')">
+        <span>Festival</span>
+        <div>
+          <h2>Losoong (harvest festival)</h2>
+          <p>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Sikkim
+          </p>
+        </div>
+      </div>
+
+      <div class="swiper-slide swiper-slide--winter" onclick="bookPackage('Maghe Sankranti (warm weather onset)', 'Sikkim', 'Festival')">
+        <span>Festival</span>
+        <div>
+          <h2>Maghe Sankranti (warm weather onset)</h2>
+          <p>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Sikkim
+          </p>
+        </div>
+      </div>
+
+      <div class="swiper-slide swiper-slide--diwali" onclick="bookPackage('Pang Lhabsol (honoring guardian deities)', 'Sikkim', 'Festival')">
+        <span>Festival</span>
+        <div>
+          <h2>Pang Lhabsol (honoring guardian deities)</h2>
+          <p>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Sikkim
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+</section>
+
+<!-- Include Chatbot Widget -->
+{% include 'chatbot.html' %}
+
+<!-- JavaScript to Auto-Play Audio and Other Interactions -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Auto-play background audio
+    const audio = document.getElementById('bg-audio');
+    audio.play().catch(function(error) {
+      console.log("Audio autoplay was prevented:", error);
+    });
+
+    // Existing code for banner cards (if applicable)
+    const cards = document.querySelectorAll(".banner .slider .item");
+    cards.forEach(card => {
+        card.addEventListener("click", function () {
+            this.classList.add("clicked");
+            let targetUrl = "/index";
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 500);
+        });
+    });
+    
+    // Add hover and click effects with date display for swiper slides
+    const slides = document.querySelectorAll('.swiper-slide');
+    const festivals = getCurrentFestivalDates();
+    
+    slides.forEach(slide => {
+      slide.style.cursor = 'pointer';
+      
+      const packageName = slide.getAttribute('onclick').split("'")[1];
+      const festival = Object.values(festivals).find(f => f.name.includes(packageName));
+      
+      if (festival) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'festival-dates';
+        dateDiv.style.cssText = `
+          position: absolute;
+          bottom: 10px;
+          right: 10px;
+          background: rgba(0,0,0,0.7);
+          padding: 5px 10px;
+          border-radius: 5px;
+          font-size: 0.8rem;
+          color: white;
+        `;
+        
+        const startDate = festival.start.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short'
+        });
+        const endDate = festival.end.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short'
+        });
+        
+        dateDiv.textContent = `${startDate} - ${endDate}`;
+        slide.appendChild(dateDiv);
+      }
+      
+      slide.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.02)';
+        this.style.transition = 'transform 0.3s ease';
+        this.style.filter = 'brightness(1.1)';
+      });
+      
+      slide.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.filter = 'brightness(1)';
+      });
+      
+      slide.addEventListener('click', function() {
+        this.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+          this.style.transform = 'scale(1)';
+        }, 150);
+      });
+    });
+});
+
+function getCurrentFestivalDates() {
+  const now = new Date();
+  const year = now.getFullYear();
+  
+  const festivals = {
+    sankranti: {
+      start: new Date(year, 0, 14),
+      end: new Date(year, 0, 16),
+      name: "Sankranti & Pongal Special",
+      price: 15000
+    },
+    republic: {
+      start: new Date(year, 0, 26),
+      end: new Date(year, 0, 28),
+      name: "Republic Day Special",
+      price: 15000
+    },
+    holi: {
+      start: new Date(year, 2, 25),
+      end: new Date(year, 2, 27),
+      name: "Holi Special",
+      price: 12000
+    },
+    ramNavami: {
+      start: new Date(year, 4, 5),
+      end: new Date(year, 4, 6),
+      name: "Ram Navami & Baisakhi",
+      price: 12000
+    },
+    independence: {
+      start: new Date(year, 7, 15),
+      end: new Date(year, 7, 17),
+      name: "Independence Day Special",
+      price: 10000
+    },
+    ganeshChaturthi: {
+      start: new Date(year, 8, 7),
+      end: new Date(year, 8, 18),
+      name: "Ganesh Chaturthi Special",
+      price: 10000
+    },
+    navratri: {
+      start: new Date(year, 8, 21),
+      end: new Date(year, 9, 24),
+      name: "Navratri & Durga Puja",
+      price: 13000
+    },
+    diwali: {
+      start: new Date(year, 9, 15),
+      end: new Date(year, 10, 15),
+      name: "Festival of Lights Tour",
+      price: 18000
+    },
+    christmas: {
+      start: new Date(year, 11, 23),
+      end: new Date(year, 0, 1),
+      name: "Christmas & New Year",
+      price: 15000
+    }
+  };
+  
+  return festivals;
+}
+
+function bookPackage(packageName, location, festivalType) {
+  const festivals = getCurrentFestivalDates();
+  const festival = Object.values(festivals).find(f => f.name.includes(packageName));
+  
+  if (!festival) {
+    alert("Festival dates not available yet. Please contact support.");
+    return;
+  }
+
+  const startDate = festival.start.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+  const endDate = festival.end.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  // Store all package details in sessionStorage
+  const packageDetails = {
+    name: packageName,
+    location: location,
+    festivalType: festivalType,
+    dates: `${startDate} to ${endDate}`,
+    price: festival.price,
+    duration: Math.ceil((festival.end - festival.start) / (1000 * 60 * 60 * 24)) + 1,
+    description: getPackageDescription(packageName),
+    inclusions: getPackageInclusions(packageName),
+    itinerary: getPackageItinerary(packageName)
+  };
+
+  // Store the package details object
+  sessionStorage.setItem('packageDetails', JSON.stringify(packageDetails));
+
+  // Check if festival has passed
+  const today = new Date();
+  if (festival.start < today) {
+    alert("This festival has already passed. Please check our upcoming packages.");
+    return;
+  }
+
+  // Show confirmation dialog with package details
+  const confirmMessage = `
+    Package Details:
+    Name: ${packageName}
+    Location: ${location}
+    Duration: ${packageDetails.duration} days
+    Price: ₹${festival.price}
+    Dates: ${startDate} to ${endDate}
+    
+    Would you like to proceed with booking?
+  `;
+
+  if (confirm(confirmMessage)) {
+    window.location.href = "{{ url_for('views.booking') }}";
+  }
+}
+
+// Helper function to get package description
+function getPackageDescription(packageName) {
+  const descriptions = {
+    "Sankranti & Pongal Special": "Experience the vibrant harvest festivals of Tamil Nadu and Gujarat with traditional celebrations, kite flying, and cultural performances.",
+    "Republic Day Special": "Witness the grand Republic Day parade in Delhi and explore the historic monuments of Agra.",
+    "Holi Special": "Celebrate the festival of colors in Jaipur and explore the ancient ruins of Hampi.",
+    "Ram Navami & Baisakhi": "Visit sacred temples and experience the spiritual atmosphere of these important festivals.",
+    "Independence Day Special": "Be part of the Independence Day celebrations in Delhi and explore the Taj Mahal.",
+    "Ganesh Chaturthi Special": "Experience the grand Ganesh Chaturthi celebrations in Mumbai with elaborate processions.",
+    "Navratri & Durga Puja": "Dance to the beats of Garba in Ahmedabad and witness the grand Durga Puja celebrations.",
+    "Festival of Lights Tour": "Experience the magical Diwali celebrations at the Taj Mahal and Red Fort.",
+    "Christmas & New Year": "Celebrate Christmas and New Year in the vibrant cities of Goa and Mumbai."
+  };
+  return descriptions[packageName] || "Experience the rich cultural heritage of India with this special festival package.";
+}
+
+// Helper function to get package inclusions
+function getPackageInclusions(packageName) {
+  return [
+    "Accommodation in premium hotels",
+    "Daily breakfast and dinner",
+    "All transfers and sightseeing",
+    "Professional tour guide",
+    "Entry fees to monuments",
+    "Cultural performances",
+    "Festival special activities"
+  ];
+}
+
+// Helper function to get package itinerary
+function getPackageItinerary(packageName) {
+  const itineraries = {
+    "Sankranti & Pongal Special": [
+      "Day 1: Arrival in Chennai, Temple Visit",
+      "Day 2: Pongal Celebrations, Cultural Program",
+      "Day 3: Departure"
+    ],
+    "Republic Day Special": [
+      "Day 1: Republic Day Parade",
+      "Day 2: Delhi City Tour",
+      "Day 3: Taj Mahal Visit"
+    ],
+    "Holi Special": [
+      "Day 1: Arrival in Jaipur",
+      "Day 2: Holi Celebrations",
+      "Day 3: Hampi Exploration"
+    ],
+    "Ram Navami & Baisakhi": [
+      "Day 1: Temple Visits",
+      "Day 2: Festival Celebrations",
+      "Day 3: Cultural Programs"
+    ],
+    "Independence Day Special": [
+      "Day 1: Flag Hoisting Ceremony",
+      "Day 2: Delhi Heritage Tour",
+      "Day 3: Agra Visit"
+    ],
+    "Ganesh Chaturthi Special": [
+      "Day 1: Arrival in Mumbai",
+      "Day 2: Ganesh Visarjan",
+      "Day 3: City Tour"
+    ],
+    "Navratri & Durga Puja": [
+      "Day 1: Garba Night",
+      "Day 2: Durga Puja Celebrations",
+      "Day 3: Cultural Programs"
+    ],
+    "Festival of Lights Tour": [
+      "Day 1: Diwali Celebrations",
+      "Day 2: Taj Mahal Visit",
+      "Day 3: Red Fort Tour"
+    ],
+    "Christmas & New Year": [
+      "Day 1: Christmas Celebrations",
+      "Day 2: Beach Activities",
+      "Day 3: New Year Party"
+    ]
+  };
+  return itineraries[packageName] || ["Detailed itinerary will be provided upon booking"];
+}
+</script>
+
+<!-- Include Swiper JS -->
+<script src='https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.5/swiper-bundle.min.js'></script>
+<script>
+  var swiper = new Swiper(".swiper", {
+    effect: "coverflow",
+    grabCursor: true,
+    centeredSlides: true,
+    slidesPerView: "auto",
+    coverflowEffect: {
+      rotate: 0,
+      stretch: 0,
+      depth: 100,
+      modifier: 2,
+      slideShadows: true
+    },
+    keyboard: {
+      enabled: true
+    },
+    mousewheel: {
+      thresholdDelta: 70
+    },
+    spaceBetween: 60,
+    loop: true,
+    pagination: {
+      el: ".swiper-pagination",
+      clickable: true
+    },
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    }
+  });
+
+  // Reveal the travel section when scrolled into view
+  gsap.fromTo(
+    document.querySelector('.travel-section'),
+    { autoAlpha: 0, y: 60 },
+    { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out',
+      onStart: function(){
+        var el = document.querySelector('.travel-section');
+        if (el) { el.style.visibility = 'visible'; }
+      },
+      scrollTrigger: { trigger: '.travel-section', start: 'top 80%', once: true }
+    }
+  );
+
+  // Hide the fixed hero once we pass the hero spacer; restore on scroll up
+  (function(){
+    var container = document.getElementById('parallax-hero');
+    if(!container) return;
+    var mainLayer = container.querySelector('.main');
+    // Use visibility/opacity instead of display to avoid SVG/raster refresh issues
+    ScrollTrigger.create({
+      trigger: '.hero-spacer',
+      start: 'top top',
+      onEnter: function(){ gsap.set(mainLayer, { autoAlpha: 0, pointerEvents: 'none' }); },
+      onLeaveBack: function(){ gsap.set(mainLayer, { autoAlpha: 1, pointerEvents: 'auto' }); }
+    });
+  })();
+</script>
+
+{% endblock %}
