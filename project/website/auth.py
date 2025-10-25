@@ -224,12 +224,37 @@ def test_email():
     try:
         from .email_utils import send_verification_email
         test_code = "123456"
-        test_email = "test@example.com"  # Replace with your email for testing
+        test_email = "karthikjanardhan5@student.sfit.ac.in"  # Use the actual email from logs
         
         if send_verification_email(test_email, test_code):
             return jsonify({'success': True, 'message': 'Test email sent successfully'})
         else:
             return jsonify({'success': False, 'message': 'Failed to send test email'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'})
+
+@auth.route('/check-email-config')
+def check_email_config():
+    """Check email configuration - for debugging purposes"""
+    try:
+        from flask import current_app
+        
+        config_status = {
+            'MAIL_SERVER': current_app.config.get('MAIL_SERVER'),
+            'MAIL_PORT': current_app.config.get('MAIL_PORT'),
+            'MAIL_USE_SSL': current_app.config.get('MAIL_USE_SSL'),
+            'MAIL_USE_TLS': current_app.config.get('MAIL_USE_TLS'),
+            'MAIL_USERNAME': current_app.config.get('MAIL_USERNAME'),
+            'MAIL_DEFAULT_SENDER': current_app.config.get('MAIL_DEFAULT_SENDER'),
+            'EMAIL_USER_ENV': current_app.config.get('EMAIL_USER'),
+            'EMAIL_PASSWORD_ENV': 'Set' if current_app.config.get('EMAIL_PASSWORD') else 'Not Set'
+        }
+        
+        return jsonify({
+            'success': True, 
+            'config': config_status,
+            'message': 'Email configuration retrieved'
+        })
     except Exception as e:
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
 

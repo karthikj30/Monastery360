@@ -34,15 +34,63 @@ logger = setup_email_logging()
 
 def send_verification_email_async(user_email, verification_code):
     """Send email in a separate thread to prevent worker timeouts"""
-    def send_email():
+    from flask import current_app
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    
+    def send_email_direct():
         try:
-            with current_app.app_context():
-                send_verification_email_sync(user_email, verification_code)
+            # Get email configuration
+            mail_server = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
+            mail_port = current_app.config.get('MAIL_PORT', 465)
+            mail_username = current_app.config.get('MAIL_USERNAME')
+            mail_password = current_app.config.get('MAIL_PASSWORD')
+            mail_sender = current_app.config.get('MAIL_DEFAULT_SENDER', mail_username)
+            
+            if not mail_username or not mail_password:
+                logger.error('Email configuration missing in async thread')
+                return False
+            
+            # Create message
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = 'Verify your Monastery360 account'
+            msg['From'] = mail_sender
+            msg['To'] = user_email
+            
+            # Create HTML content
+            html_content = f'''
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                <h2 style="color: #f1683a;">Welcome to Monastery360!</h2>
+                <p>Thank you for signing up. To complete your registration, please use the following verification code:</p>
+                <div style="background-color: #f8f8f8; padding: 15px; text-align: center; border-radius: 5px; margin: 20px 0;">
+                    <h1 style="color: #f1683a; letter-spacing: 5px; margin: 0;">{verification_code}</h1>
+                </div>
+                <p>This code will expire in 10 minutes.</p>
+                <p>If you didn't request this verification, please ignore this email.</p>
+                <p>Best regards,<br>The Monastery360 Team</p>
+            </div>
+            '''
+            
+            html_part = MIMEText(html_content, 'html')
+            msg.attach(html_part)
+            
+            # Send email using direct SMTP
+            logger.info(f'Attempting to send email to {user_email} via direct SMTP')
+            
+            with smtplib.SMTP_SSL(mail_server, mail_port, timeout=10) as server:
+                server.login(mail_username, mail_password)
+                server.send_message(msg)
+            
+            logger.info(f'Successfully sent verification email to {user_email}')
+            return True
+            
         except Exception as e:
-            logger.error(f'Async email sending failed: {str(e)}')
+            logger.error(f'Direct SMTP email sending failed: {str(e)}')
+            return False
     
     # Start email sending in a separate thread
-    email_thread = threading.Thread(target=send_email)
+    email_thread = threading.Thread(target=send_email_direct)
     email_thread.daemon = True
     email_thread.start()
     
@@ -105,7 +153,7 @@ def send_verification_email_sync(user_email, verification_code):
         logger.debug(f'Mail Username: {current_app.config.get("MAIL_USERNAME")}')
         logger.debug(f'Mail Default Sender: {current_app.config.get("MAIL_DEFAULT_SENDER")}')
         
-        return False
+        return False 
 
 def send_verification_email(user_email, verification_code):
     """Main email sending function - uses async to prevent timeouts"""
