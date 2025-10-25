@@ -25,14 +25,14 @@ GNEWS_API_URL = "https://gnews.io/api/v4/search"
 
 @app.route("/news")
 def news():
-    # Default search query for monument-related news
-    query = "(Taj Mahal OR Red Fort OR Qutub Minar OR India Gate OR heritage sites OR Indian tourism OR Indian transport) AND (India OR Indian)"
+    # Default search query for Sikkim monastery-related news
+    query = "(Sikkim OR monasteries OR Rumtek OR Pemayangtse OR Buddhist OR Gangtok OR Himalayan) AND (tourism OR travel OR heritage OR spiritual)"
     news_data = fetch_news(query)
     return render_template("news.html", news=news_data)
 
 @app.route("/api/news")
 def api_news():
-    query = request.args.get("q", "(Taj Mahal OR Red Fort OR Qutub Minar OR India Gate OR heritage sites OR Indian tourism OR Indian transport) AND (India OR Indian)")
+    query = request.args.get("q", "(Sikkim OR monasteries OR Rumtek OR Pemayangtse OR Buddhist OR Gangtok OR Himalayan) AND (tourism OR travel OR heritage OR spiritual)")
     news_data = fetch_news(query)
     return jsonify({"articles": news_data})
 
@@ -60,9 +60,9 @@ def fetch_news(query):
             # Only include articles that are relevant to our topics
             if any(keyword in article.get("title", "").lower() or 
                   keyword in article.get("description", "").lower() 
-                  for keyword in ["monument", "heritage", "tourism", "transport", "taj mahal", 
-                                "red fort", "qutub minar", "india gate", "temple", "palace", 
-                                "fort", "museum", "tourist", "travel", "india", "indian"]):
+                  for keyword in ["sikkim", "monastery", "monasteries", "rumtek", "pemayangtse", 
+                                "buddhist", "gangtok", "himalayan", "tourism", "travel", 
+                                "heritage", "spiritual", "temple", "gompa", "stupa"]):
                 transformed_article = {
                     "title": article.get("title", ""),
                     "description": article.get("description", ""),
@@ -77,7 +77,7 @@ def fetch_news(query):
         
         # If no articles found, try a broader search
         if not transformed_articles:
-            params["q"] = "Indian tourism OR Indian monuments"
+            params["q"] = "Sikkim tourism OR Himalayan monasteries"
             response = requests.get(GNEWS_API_URL, params=params)
             response.raise_for_status()
             data = response.json()
@@ -111,10 +111,11 @@ def start_background_tasks():
     print("Background tasks started successfully")
 
 if __name__ == '__main__':
-    print("\nStarting Monastery360 server...")
-    print("=" * 50)
+    print("\nStarting Monastery360 - Sikkim Monasteries Explorer...")
+    print("=" * 60)
     print("Access the website at: http://127.0.0.1:5000")
-    print("=" * 50)
+    print("Explore Sikkim's beautiful monasteries and spiritual heritage")
+    print("=" * 60)
     print("\n")
     
     try:
@@ -134,7 +135,7 @@ if __name__ == '__main__':
         print("Starting background tasks...")
         start_background_tasks()
         
-        print("Starting Monastery360 Flask application...")
+        print("Starting Monastery360 - Sikkim Monasteries Explorer...")
         app.run(debug=True, host='127.0.0.1', port=5000)
     except Exception as e:
         print(f"Error starting application: {str(e)}")

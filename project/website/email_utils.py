@@ -33,9 +33,19 @@ logger = setup_email_logging()
 def send_verification_email(user_email, verification_code):
     try:
         # Check if email configuration is set
-        if not current_app.config.get('MAIL_USERNAME') or not current_app.config.get('MAIL_PASSWORD'):
+        mail_username = current_app.config.get('MAIL_USERNAME')
+        mail_password = current_app.config.get('MAIL_PASSWORD')
+        
+        if not mail_username or not mail_password:
             logger.error('Email configuration is missing. Please set EMAIL_USER and EMAIL_PASSWORD environment variables.')
+            logger.error(f'EMAIL_USER: {"Set" if mail_username else "Not Set"}')
+            logger.error(f'EMAIL_PASSWORD: {"Set" if mail_password else "Not Set"}')
             return False
+
+        # Log configuration for debugging (without exposing password)
+        logger.info(f'Email config - Server: {current_app.config.get("MAIL_SERVER")}, Port: {current_app.config.get("MAIL_PORT")}')
+        logger.info(f'Email config - SSL: {current_app.config.get("MAIL_USE_SSL")}, TLS: {current_app.config.get("MAIL_USE_TLS")}')
+        logger.info(f'Email config - Username: {mail_username}')
 
         msg = Message(
             'Verify your Monastery360 account',
@@ -56,16 +66,29 @@ def send_verification_email(user_email, verification_code):
         '''
         
         logger.info(f'Attempting to send verification email to {user_email}')
+        
+        # Test connection before sending
+        try:
+            with mail.connect() as conn:
+                logger.info('Email connection test successful')
+        except Exception as conn_error:
+            logger.error(f'Email connection test failed: {str(conn_error)}')
+            return False
+        
         mail.send(msg)
         logger.info(f'Successfully sent verification email to {user_email}')
         return True
         
     except Exception as e:
         logger.error(f'Error sending email to {user_email}: {str(e)}')
+        logger.error(f'Error type: {type(e).__name__}')
+        
         # Log detailed configuration for debugging
         logger.debug(f'Mail Server: {current_app.config.get("MAIL_SERVER")}')
         logger.debug(f'Mail Port: {current_app.config.get("MAIL_PORT")}')
         logger.debug(f'Mail Use TLS: {current_app.config.get("MAIL_USE_TLS")}')
+        logger.debug(f'Mail Use SSL: {current_app.config.get("MAIL_USE_SSL")}')
         logger.debug(f'Mail Username: {current_app.config.get("MAIL_USERNAME")}')
         logger.debug(f'Mail Default Sender: {current_app.config.get("MAIL_DEFAULT_SENDER")}')
+        
         return False 

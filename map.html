@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}India's Heritage Sites Map{% endblock %}
+{% block title %}Sikkim Monasteries Map{% endblock %}
 
 {% block content %}
 <style>
@@ -1251,7 +1251,7 @@
 </style>
 
 <div class="map-container">
-    <h1>India's Heritage Sites Map</h1>
+    <h1>Sikkim Monasteries Map</h1>
     
     <!-- Add the directions panel -->
     <div class="directions-panel">
@@ -1285,7 +1285,7 @@
     
     <div id="heritage-map"></div>
     <div id="distance-info">
-        <h4><i class="fas fa-location-arrow"></i> Nearby Heritage Sites</h4>
+        <h4><i class="fas fa-location-arrow"></i> Nearby Monasteries</h4>
         <div class="distance-list"></div>
     </div>
 </div>
@@ -1332,10 +1332,10 @@
     function initMap() {
         log('Initializing map...');
         
-        // Create map centered on India
+        // Create map centered on Sikkim
         map = new google.maps.Map(document.getElementById('heritage-map'), {
-            center: { lat: 20.5937, lng: 78.9629 },
-            zoom: 5,
+            center: { lat: 27.5330, lng: 88.5122 },
+            zoom: 8,
             styles: [
                 {
                     "featureType": "poi",
@@ -1366,14 +1366,14 @@
             strictBounds: false
         });
 
-        // Parse sites and hotels data
-        const heritageSites = JSON.parse('{{ sites|tojson|safe }}');
+        // Parse monasteries and hotels data
+        const monasteries = JSON.parse('{{ sites|tojson|safe }}');
         const hotels = JSON.parse('{{ hotels|tojson|safe }}');
         
-        log(`Loaded ${heritageSites.length} heritage sites and ${hotels.length} hotels`);
+        log(`Loaded ${monasteries.length} monasteries and ${hotels.length} hotels`);
 
-        // Add markers for heritage sites
-        heritageSites.forEach(site => {
+        // Add markers for monasteries
+        monasteries.forEach(site => {
             const category = getSiteCategory(site);
             const crowdInfo = calculateCrowdLevel(site.ticketSales || 0);
             
@@ -1532,7 +1532,7 @@
                     });
 
                     // Update distances
-                    updateDistances(pos.lat, pos.lng, heritageSites);
+                    updateDistances(pos.lat, pos.lng, monasteries);
 
                     // Add click listener to user marker for directions
                     userMarker.addListener('click', () => {
@@ -1552,7 +1552,7 @@
         centerControl.style.marginTop = '10px';
         centerControl.style.marginRight = '10px';
         centerControl.innerHTML = `
-            <button class="map-button" onclick="focusIndia()">Focus on India</button>
+            <button class="map-button" onclick="focusSikkim()">Focus on Sikkim</button>
             <button class="map-button" onclick="showWorld()">Show World</button>
         `;
         map.controls[google.maps.ControlPosition.TOP_RIGHT].push(centerControl);
@@ -1628,7 +1628,7 @@
         header.innerHTML = `
             <div>
                 <i class="fas fa-location-arrow"></i>
-                Nearby Heritage Sites <span style="color: #f1683a">(${sitesWithDistances.length})</span>
+                Nearby Monasteries <span style="color: #f1683a">(${sitesWithDistances.length})</span>
             </div>
             <button class="toggle-btn" onclick="toggleDistancePanel(event)">
                 <i class="fas fa-chevron-up"></i>
@@ -1642,14 +1642,14 @@
         panel.classList.toggle('minimized');
     }
 
-    function focusIndia() {
-        const indiaBounds = {
-            north: 35.6745457,
-            south: 6.4626999,
-            west: 68.1097,
-            east: 97.395561
+    function focusSikkim() {
+        const sikkimBounds = {
+            north: 28.0,
+            south: 27.0,
+            west: 88.0,
+            east: 89.0
         };
-        map.fitBounds(indiaBounds);
+        map.fitBounds(sikkimBounds);
     }
 
     function showWorld() {
@@ -1664,63 +1664,58 @@
         return { level: 'High', color: '#dc3545' };
     }
 
-    // Define heritage site categories and their icons
+    // Define monastery categories and their icons
     const siteIcons = {
+        'monastery': 'fa-temple',
+        'gompa': 'fa-temple',
+        'stupa': 'fa-monument',
         'temple': 'fa-temple',
-        'fort': 'fa-fort-awesome',
-        'palace': 'fa-landmark',
-        'monument': 'fa-monument',
-        'cave': 'fa-mountain',
+        'heritage': 'fa-landmark',
         'nature': 'fa-tree',
         'wildlife': 'fa-paw',
-        'railway': 'fa-train',
-        'church': 'fa-church',
+        'mountain': 'fa-mountain',
+        'cave': 'fa-mountain',
         'museum': 'fa-museum'
     };
 
-    // Function to determine site category based on name/description
+    // Function to determine monastery category based on name/description
     function getSiteCategory(site) {
         const name = site.name.toLowerCase();
         const desc = site.description.toLowerCase();
         
-        // Special case for Chhatrapati Shivaji Terminus
-        if (name.includes('chhatrapati shivaji terminus') || name.includes('cst') || 
-            name.includes('victoria terminus') || name.includes('vt')) {
-            return 'monument';
-        }
-        
+        if (name.includes('monastery') || desc.includes('monastery')) return 'monastery';
+        if (name.includes('gompa') || desc.includes('gompa')) return 'gompa';
+        if (name.includes('stupa') || desc.includes('stupa')) return 'stupa';
         if (name.includes('temple') || desc.includes('temple')) return 'temple';
-        if (name.includes('fort') || desc.includes('fort')) return 'fort';
-        if (name.includes('palace') || desc.includes('palace')) return 'palace';
+        if (name.includes('heritage') || desc.includes('heritage')) return 'heritage';
+        if (name.includes('mountain') || desc.includes('mountain')) return 'mountain';
         if (name.includes('cave') || desc.includes('cave')) return 'cave';
         if (name.includes('national park') || desc.includes('sanctuary')) return 'wildlife';
-        if (name.includes('railway') || desc.includes('railway')) return 'railway';
-        if (name.includes('church') || desc.includes('church')) return 'church';
         if (name.includes('museum') || desc.includes('museum')) return 'museum';
-        return 'monument';
+        return 'monastery';
     }
 
-    // Add sample historical facts for each site type
+    // Add sample historical facts for each monastery type
     const historicalFacts = {
+        monastery: [
+            "This sacred monastery stands as a testament to Tibetan Buddhist architectural brilliance.",
+            "The intricate murals and thangkas tell stories from ancient Buddhist scriptures.",
+            "For centuries, it has been a center of spiritual learning and meditation."
+        ],
+        gompa: [
+            "This gompa features traditional Tibetan architecture with prayer wheels and stupas.",
+            "The main prayer hall contains ancient Buddhist texts and sacred artifacts.",
+            "Monks have been practicing meditation and religious ceremonies here for generations."
+        ],
+        stupa: [
+            "This stupa was built to house sacred Buddhist relics and scriptures.",
+            "The structure follows traditional Buddhist architectural principles.",
+            "Pilgrims from around the world come here to offer prayers and seek blessings."
+        ],
         temple: [
-            "This sacred temple stands as a testament to ancient Indian architectural brilliance.",
-            "The intricate carvings on its walls tell stories from ancient Hindu scriptures.",
-            "For centuries, it has been a center of spiritual and cultural activities."
-        ],
-        fort: [
-            "The fort walls contain a secret network of underground tunnels used for escape.",
-            "The main gate was designed to confuse invaders with its intricate maze-like structure.",
-            "Special holes in the walls were used to communicate using sun signals."
-        ],
-        palace: [
-            "The palace features an ancient water harvesting system that's still functional.",
-            "Hidden chambers were used to keep the rooms naturally cool in summer.",
-            "The tiles used in the main hall were imported from Persia via the Silk Route."
-        ],
-        monument: [
-            "The structure was built without using any mortar or binding material.",
-            "The monument's position aligns perfectly with celestial events.",
-            "Ancient graffiti found here reveals stories of medieval travelers."
+            "This temple combines traditional Buddhist and local architectural styles.",
+            "The temple houses precious Buddhist artifacts and ancient manuscripts.",
+            "It serves as an important center for Buddhist teachings and community gatherings."
         ]
     };
 
@@ -2096,57 +2091,57 @@
 
     function generateHistoricalNarration(site, category) {
         const historicalData = {
+            monastery: {
+                significance: [
+                    "This sacred monastery stands as a testament to Tibetan Buddhist architectural brilliance.",
+                    "The intricate murals and thangkas tell stories from ancient Buddhist scriptures.",
+                    "For centuries, it has been a center of spiritual learning and meditation."
+                ],
+                architecture: [
+                    "The monastery follows traditional Tibetan architectural style.",
+                    "Its prayer halls represent the cosmic mandala, the sacred universe.",
+                    "The meditation chambers feature detailed Buddhist art depicting various deities and bodhisattvas."
+                ]
+            },
+            gompa: {
+                significance: [
+                    "This gompa served as a crucial center for Buddhist teachings.",
+                    "It witnessed numerous spiritual ceremonies and religious festivals.",
+                    "The gompa's mountain location made it an important center of Buddhist learning."
+                ],
+                architecture: [
+                    "The gompa's walls were designed to withstand harsh mountain weather.",
+                    "It features multiple prayer halls and meditation chambers.",
+                    "The architecture combines spiritual functionality with traditional Tibetan grandeur."
+                ]
+            },
+            stupa: {
+                significance: [
+                    "This stupa was built to house sacred Buddhist relics and scriptures.",
+                    "It serves as a focal point for Buddhist pilgrimage and devotion.",
+                    "The stupa complex showcases the spiritual heritage of Sikkim."
+                ],
+                architecture: [
+                    "The stupa combines traditional Buddhist architectural elements.",
+                    "Its design follows sacred Buddhist geometry and symbolism.",
+                    "The intricate carvings and prayer wheels demonstrate exceptional Buddhist craftsmanship."
+                ]
+            },
             temple: {
                 significance: [
-                    "This sacred temple stands as a testament to ancient Indian architectural brilliance.",
-                    "The intricate carvings on its walls tell stories from ancient Hindu scriptures.",
-                    "For centuries, it has been a center of spiritual and cultural activities."
+                    "This temple commemorates significant Buddhist historical events.",
+                    "It represents the spiritual heritage of the region.",
+                    "The structure has influenced Buddhist architectural styles across the Himalayas."
                 ],
                 architecture: [
-                    "The temple follows traditional Nagara style architecture.",
-                    "Its towering shikhara represents Mount Meru, the cosmic mountain.",
-                    "The mandapa features detailed sculptures depicting various deities and celestial beings."
-                ]
-            },
-            fort: {
-                significance: [
-                    "This mighty fort served as a crucial military stronghold.",
-                    "It witnessed numerous historical battles and sieges.",
-                    "The fort's strategic location made it an important center of power."
-                ],
-                architecture: [
-                    "The fort's walls were designed to withstand heavy artillery.",
-                    "It features multiple layers of defense mechanisms.",
-                    "The architecture combines military functionality with royal grandeur."
-                ]
-            },
-            palace: {
-                significance: [
-                    "This palace was the residence of royal families for generations.",
-                    "It hosted important diplomatic meetings and royal ceremonies.",
-                    "The palace complex showcases the opulent lifestyle of Indian royalty."
-                ],
-                architecture: [
-                    "The palace combines various architectural styles, reflecting different eras.",
-                    "Its gardens and water features were designed for royal leisure.",
-                    "The intricate mirror work and paintings demonstrate exceptional craftsmanship."
-                ]
-            },
-            monument: {
-                significance: [
-                    "This monument commemorates significant historical events.",
-                    "It represents the cultural heritage of the region.",
-                    "The structure has influenced architectural styles across generations."
-                ],
-                architecture: [
-                    "The monument showcases perfect symmetry and proportions.",
-                    "Its construction involved innovative engineering techniques.",
-                    "The use of local materials and traditional methods is evident."
+                    "The temple showcases perfect Buddhist symmetry and proportions.",
+                    "Its construction involved traditional Buddhist engineering techniques.",
+                    "The use of local materials and traditional Buddhist methods is evident."
                 ]
             }
         };
 
-        const data = historicalData[category] || historicalData.monument;
+        const data = historicalData[category] || historicalData.monastery;
         return `
             <div class="historical-section">
                 <h5><i class="fas fa-landmark"></i> Historical Significance</h5>
@@ -2160,31 +2155,31 @@
 
     function generateAudioContent(site, category, siteId) {
         const audioData = {
-            temple: {
-                title: "Sacred Temple Tour",
-                description: "Experience the spiritual journey through this ancient temple's history.",
+            monastery: {
+                title: "Sacred Monastery Tour",
+                description: "Experience the spiritual journey through this ancient monastery's history.",
                 duration: "5:30"
             },
-            fort: {
-                title: "Fort Heritage Walk",
-                description: "Discover the military might and royal heritage of this historic fort.",
+            gompa: {
+                title: "Gompa Heritage Walk",
+                description: "Discover the Buddhist teachings and spiritual heritage of this historic gompa.",
                 duration: "6:15"
             },
-            palace: {
-                title: "Royal Palace Experience",
-                description: "Walk through the corridors of power in this magnificent palace.",
+            stupa: {
+                title: "Stupa Pilgrimage Experience",
+                description: "Walk through the sacred grounds and learn about Buddhist traditions.",
                 duration: "7:00"
             },
-            monument: {
-                title: "Monument Discovery",
-                description: "Uncover the architectural marvel and historical significance.",
+            temple: {
+                title: "Temple Discovery",
+                description: "Uncover the architectural marvel and spiritual significance.",
                 duration: "4:45"
             }
         };
 
         // Use provided siteId or generate from site object
         const audioId = siteId || (site.id || 'site-' + Math.floor(Math.random() * 1000000));
-        const data = audioData[category] || audioData.monument;
+        const data = audioData[category] || audioData.monastery;
         
         return `
             <div class="audio-guide" id="audio-guide-${audioId}">
@@ -2389,25 +2384,25 @@
 
     function generateTranscript(category) {
         const transcripts = {
-            temple: `This ancient temple represents one of India's most remarkable architectural achievements. 
-                    Built using traditional techniques, it showcases intricate stone carvings depicting scenes 
-                    from ancient scriptures. The temple's design follows sacred geometry principles, with its 
-                    spire aligned to catch the first rays of the rising sun. The main sanctum houses 
-                    exquisite sculptures, while the mandapa features detailed pillars with musical motifs.`,
-            fort: `This majestic fort stands as a testament to India's military engineering prowess. 
-                   Its massive walls and strategic location made it an impregnable stronghold. The fort 
-                   features multiple layers of defense, including moats, bastions, and hidden escape routes. 
-                   The architecture combines defensive elements with beautiful palaces and temples within.`,
-            palace: `This magnificent palace stands as a testament to royal grandeur and architectural excellence. 
-                     Its halls and courtyards tell stories of royal ceremonies and diplomatic meetings. 
-                     The palace showcases a unique blend of Indian and Persian architectural styles, 
-                     with stunning mirror work, intricate paintings, and beautiful gardens.`,
-            monument: `This historic monument represents a perfect blend of various architectural styles. 
-                      Built using advanced engineering techniques of its time, it demonstrates perfect 
-                      symmetry and proportion. The structure incorporates local materials and traditional 
-                      craftsmanship, creating a harmonious blend of form and function.`
+            monastery: `This ancient monastery represents one of Sikkim's most remarkable Buddhist architectural achievements. 
+                       Built using traditional Tibetan techniques, it showcases intricate murals and thangkas depicting scenes 
+                       from Buddhist scriptures. The monastery's design follows sacred Buddhist principles, with its 
+                       prayer halls aligned to face the rising sun. The main prayer hall houses 
+                       exquisite Buddhist sculptures, while the meditation rooms feature detailed mandalas and prayer wheels.`,
+            gompa: `This majestic gompa stands as a testament to Sikkim's Buddhist spiritual heritage. 
+                    Its traditional Tibetan architecture and strategic mountain location make it a sacred stronghold. The gompa 
+                    features multiple prayer halls, including meditation chambers, and ancient Buddhist texts. 
+                    The architecture combines spiritual elements with beautiful stupas and prayer wheels throughout.`,
+            stupa: `This magnificent stupa stands as a testament to Buddhist devotion and architectural excellence. 
+                    Its sacred structure tells stories of Buddhist teachings and spiritual enlightenment. 
+                    The stupa showcases traditional Buddhist architectural styles, 
+                    with stunning prayer flags, intricate carvings, and beautiful mountain views.`,
+            temple: `This historic temple represents a perfect blend of Buddhist and local architectural styles. 
+                     Built using traditional techniques, it demonstrates perfect 
+                     spiritual harmony and proportion. The structure incorporates local materials and traditional 
+                     Buddhist craftsmanship, creating a harmonious blend of faith and function.`
         };
-        return transcripts[category] || transcripts.monument;
+        return transcripts[category] || transcripts.monastery;
     }
 
     function formatTime(seconds) {

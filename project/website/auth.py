@@ -211,6 +211,21 @@ def guide_signup():
     return render_template("guide_signup.html", user=current_user)
 
 
+@auth.route('/test-email')
+def test_email():
+    """Test email functionality - for debugging purposes"""
+    try:
+        from .email_utils import send_verification_email
+        test_code = "123456"
+        test_email = "test@example.com"  # Replace with your email for testing
+        
+        if send_verification_email(test_email, test_code):
+            return jsonify({'success': True, 'message': 'Test email sent successfully'})
+        else:
+            return jsonify({'success': False, 'message': 'Failed to send test email'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'})
+
 @auth.route('/update-coins', methods=['POST'])
 @login_required
 def update_coins():

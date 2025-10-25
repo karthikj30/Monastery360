@@ -1,4 +1,4 @@
-# Monastery360 - Indian Heritage Tourism Platform
+# Monastery360 - Sikkim Monasteries Explorer
 
 <img width="1901" height="902" alt="image" src="https://github.com/user-attachments/assets/170aa44e-c2e0-44f9-8c0e-a3006ab88f66" />
 
@@ -6,7 +6,7 @@
 
 <img width="1906" height="904" alt="image" src="https://github.com/user-attachments/assets/779bf5ba-9a80-4c41-bb87-a19b6187a5ed" />
 
-Monastery360 is a comprehensive Indian heritage tourism platform that connects travelers with India's rich cultural heritage, monuments, and historical sites. The platform offers guided tours, merchandise, interactive maps, and a unique reward system to enhance the tourism experience.
+Monastery360 is a comprehensive Sikkim monasteries exploration platform that connects travelers with Sikkim's rich Buddhist heritage, monasteries, and spiritual sites. The platform offers guided tours, merchandise, interactive maps, and a unique reward system to enhance the spiritual tourism experience.
 
 ## Background
 
@@ -44,15 +44,15 @@ Monastery360: A Digital Heritage Platform for Sikkim’s Monasteries
 <img width="1915" height="903" alt="image" src="https://github.com/user-attachments/assets/23150275-d356-4058-aff6-6f883b8b99e8" />
 
 ### Core Features
-- **Interactive Heritage Map**: Explore UNESCO World Heritage sites and monuments across India
-- **Guided Tours**: Connect with certified tour guides for personalized experiences
-- **Booking System**: Reserve visits to monuments and heritage sites
+- **Interactive Monastery Map**: Explore Sikkim's beautiful monasteries and spiritual sites
+- **Guided Tours**: Connect with certified tour guides for personalized spiritual experiences
+- **Booking System**: Reserve visits to monasteries and heritage sites
 - **Multilingual Support**: Available in English and Hindi
 - **User Reviews & Ratings**: Share experiences and read reviews from other travelers
-- **News Integration**: Stay updated with latest heritage and tourism news
+- **News Integration**: Stay updated with latest Sikkim tourism and monastery news
 
 ### E-commerce Features
-- **Heritage Merchandise**: Shop for traditional Indian clothing and souvenirs
+- **Monastery Merchandise**: Shop for traditional Buddhist and Sikkimese clothing and souvenirs
 - **Shopping Cart**: Add items and manage your shopping experience
 - **Order Management**: Track orders and view order history
 - **Payment Integration**: Secure payment processing
@@ -70,10 +70,10 @@ Monastery360: A Digital Heritage Platform for Sikkim’s Monasteries
 - **Monastery360 Coins**: Reward system for user engagement and activities
 
 ### Content Features
-- **Festival Calendar**: Discover festivals and celebrations across India
-- **Video Content**: Educational videos about heritage sites
-- **Photo Galleries**: Visual exploration of monuments and sites
-- **Audio Narration**: Guided audio tours for monuments
+- **Festival Calendar**: Discover Buddhist festivals and celebrations in Sikkim
+- **Video Content**: Educational videos about monasteries and spiritual sites
+- **Photo Galleries**: Visual exploration of monasteries and spiritual sites
+- **Audio Narration**: Guided audio tours for monasteries and spiritual sites
 
 ## 🛠️ Technology Stack
 
@@ -188,13 +188,13 @@ monastery360/
 ## 🚀 Key Features Explained
 
 ### Interactive Map
-- Explore heritage sites across India
-- Filter by categories (temples, forts, palaces, etc.)
-- Get detailed information about each site
+- Explore monasteries across Sikkim
+- Filter by categories (monasteries, gompas, stupas, temples, etc.)
+- Get detailed information about each monastery
 - View location coordinates and directions
 
 ### Booking System
-- Reserve visits to monuments
+- Reserve visits to monasteries
 - Select preferred dates and times
 - Choose number of visitors
 - Receive confirmation via email and WhatsApp
@@ -237,7 +237,7 @@ The application uses SQLite by default for development. For production, you can 
 - `POST /verify-email`: Email verification
 
 ### Tours & Bookings
-- `GET /index`: Heritage sites listing
+- `GET /index`: Monastery sites listing
 - `POST /book`: Create new booking
 - `GET /booking-history`: View booking history
 - `POST /guide-signup`: Guide registration
@@ -288,4 +288,4 @@ For support and queries:
 
 ---
 
-**Monastery360** - Preserving India's Heritage, One Journey at a Time 🇮🇳
+**Monastery360** - Exploring Sikkim's Spiritual Heritage, One Monastery at a Time 🏔️
