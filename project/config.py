@@ -2,7 +2,7 @@ import os
 
 class Config:
     SECRET_KEY = 'hjshjhdjah kjshkjdhjs'
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///database.db'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///instance/database.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Mail settings - Gmail SMTP configuration
@@ -10,9 +10,9 @@ class Config:
     MAIL_PORT = 587  # Use TLS port for Gmail (more compatible with cloud platforms)
     MAIL_USE_TLS = True
     MAIL_USE_SSL = False
-    MAIL_USERNAME = os.environ.get('EMAIL_USER')
-    MAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD')
-    MAIL_DEFAULT_SENDER = os.environ.get('EMAIL_USER')
+    MAIL_USERNAME = os.environ.get('EMAIL_USER', 'itihaasdairy@gmail.com')
+    MAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD', 'opuo ywpj izjy qnxf')
+    MAIL_DEFAULT_SENDER = os.environ.get('EMAIL_USER', 'itihaasdairy@gmail.com')
     MAIL_MAX_EMAILS = None
     MAIL_ASCII_ATTACHMENTS = False
     MAIL_DEBUG = True
