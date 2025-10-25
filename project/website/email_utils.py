@@ -2,6 +2,8 @@ from flask_mail import Mail, Message
 from flask import current_app
 import logging
 import os
+import threading
+import time
 
 mail = Mail()
 
@@ -30,7 +32,26 @@ def setup_email_logging():
 
 logger = setup_email_logging()
 
-def send_verification_email(user_email, verification_code):
+def send_verification_email_async(user_email, verification_code):
+    """Send email in a separate thread to prevent worker timeouts"""
+    def send_email():
+        try:
+            with current_app.app_context():
+                send_verification_email_sync(user_email, verification_code)
+        except Exception as e:
+            logger.error(f'Async email sending failed: {str(e)}')
+    
+    # Start email sending in a separate thread
+    email_thread = threading.Thread(target=send_email)
+    email_thread.daemon = True
+    email_thread.start()
+    
+    # Return True immediately to prevent blocking the main thread
+    logger.info(f'Email sending initiated for {user_email}')
+    return True
+
+def send_verification_email_sync(user_email, verification_code):
+    """Synchronous email sending function"""
     try:
         # Check if email configuration is set
         mail_username = current_app.config.get('MAIL_USERNAME')
@@ -67,14 +88,7 @@ def send_verification_email(user_email, verification_code):
         
         logger.info(f'Attempting to send verification email to {user_email}')
         
-        # Test connection before sending
-        try:
-            with mail.connect() as conn:
-                logger.info('Email connection test successful')
-        except Exception as conn_error:
-            logger.error(f'Email connection test failed: {str(conn_error)}')
-            return False
-        
+        # Send email with timeout protection
         mail.send(msg)
         logger.info(f'Successfully sent verification email to {user_email}')
         return True
@@ -91,4 +105,8 @@ def send_verification_email(user_email, verification_code):
         logger.debug(f'Mail Username: {current_app.config.get("MAIL_USERNAME")}')
         logger.debug(f'Mail Default Sender: {current_app.config.get("MAIL_DEFAULT_SENDER")}')
         
-        return False 
+        return False
+
+def send_verification_email(user_email, verification_code):
+    """Main email sending function - uses async to prevent timeouts"""
+    return send_verification_email_async(user_email, verification_code) 

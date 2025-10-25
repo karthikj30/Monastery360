@@ -62,7 +62,10 @@ def create_app(config_class=config.Config):  # Updated to use config.Config
         MAIL_MAX_EMAILS=None,
         MAIL_ASCII_ATTACHMENTS=False,
         MAIL_DEBUG=True,
-        MAIL_SUPPRESS_SEND=False
+        MAIL_SUPPRESS_SEND=False,
+        # Add timeout settings to prevent worker timeouts
+        MAIL_TIMEOUT=10,
+        MAIL_CONNECT_TIMEOUT=10
     )
 
     try:

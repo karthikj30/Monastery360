@@ -40,6 +40,8 @@ The app is configured to use:
 - **Port**: 465 (SSL)
 - **Security**: SSL enabled, TLS disabled
 - **Authentication**: Username + App Password
+- **Timeout Settings**: 10 seconds connection timeout to prevent worker timeouts
+- **Async Processing**: Emails sent in background threads to prevent blocking
 
 ## Troubleshooting
 
@@ -57,6 +59,11 @@ The app is configured to use:
    - Check spam folder
    - Verify email address is correct
    - Check Render logs for email sending errors
+
+4. **"Worker timeout" or "Connection timeout"**
+   - The app now uses async email sending to prevent timeouts
+   - Emails are sent in background threads
+   - If email service is down, users can still proceed with manual verification
 
 ### Debugging Steps:
 

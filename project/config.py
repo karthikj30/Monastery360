@@ -17,6 +17,9 @@ class Config:
     MAIL_ASCII_ATTACHMENTS = False
     MAIL_DEBUG = True
     MAIL_SUPPRESS_SEND = False
+    # Add timeout settings to prevent worker timeouts
+    MAIL_TIMEOUT = 10  # 10 seconds timeout
+    MAIL_CONNECT_TIMEOUT = 10  # 10 seconds connection timeout
     
     # Upload settings
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'website', 'static', 'uploads')

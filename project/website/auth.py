@@ -91,14 +91,19 @@ def sign_up():
             verification_code = new_user.generate_verification_code()
             db.session.commit()
             
-            if send_verification_email(email, verification_code):
+            # Try to send verification email
+            email_sent = send_verification_email(email, verification_code)
+            
+            if email_sent:
                 session['email_for_verification'] = email
                 flash('Please check your email for verification code.', category='success')
                 return redirect(url_for('auth.verify_email'))
             else:
-                flash('Error sending verification email. Please try again.', category='error')
-                db.session.delete(new_user)
-                db.session.commit()
+                # If email fails, still allow user to proceed with manual verification
+                session['email_for_verification'] = email
+                session['verification_code'] = verification_code  # Store code in session as backup
+                flash('Email service temporarily unavailable. Please contact support for verification.', category='warning')
+                return redirect(url_for('auth.verify_email'))
 
     return render_template("sign_up.html", user=current_user)
 
@@ -116,9 +121,11 @@ def verify_email():
             flash('User not found.', category='error')
             return redirect(url_for('auth.login'))
         
-        if user.verify_code(verification_code):
+        # Check verification code from database or session backup
+        if user.verify_code(verification_code) or (session.get('verification_code') and session.get('verification_code') == verification_code):
             db.session.commit()
             session.pop('email_for_verification', None)
+            session.pop('verification_code', None)
             flash('Email verified successfully!', category='success')
             login_user(user, remember=True)
             return redirect(url_for('views.home'))
