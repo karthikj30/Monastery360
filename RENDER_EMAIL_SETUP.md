@@ -36,12 +36,13 @@ Set these environment variables in your Render dashboard:
 ## Email Configuration Details
 
 The app is configured to use:
-- **SMTP Server**: smtp.gmail.com
-- **Port**: 465 (SSL)
-- **Security**: SSL enabled, TLS disabled
+- **Primary Method**: Gmail SMTP (Port 587 with TLS)
+- **Fallback Method**: Webhook/API services (EmailJS, Formspree, etc.)
+- **Security**: TLS enabled for better cloud platform compatibility
 - **Authentication**: Username + App Password
-- **Timeout Settings**: 10 seconds connection timeout to prevent worker timeouts
+- **Timeout Settings**: 15 seconds connection timeout to prevent worker timeouts
 - **Async Processing**: Emails sent in background threads to prevent blocking
+- **Multiple Fallbacks**: If SMTP fails, tries webhook services
 
 ## Troubleshooting
 
@@ -64,6 +65,12 @@ The app is configured to use:
    - The app now uses async email sending to prevent timeouts
    - Emails are sent in background threads
    - If email service is down, users can still proceed with manual verification
+
+5. **"Network is unreachable" or "SMTP blocked"**
+   - Cloud platforms often block SMTP connections
+   - The app now tries port 587 with TLS (more compatible)
+   - Falls back to webhook services if SMTP fails
+   - Consider using EmailJS or Formspree as alternatives
 
 ### Debugging Steps:
 

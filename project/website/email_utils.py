@@ -38,6 +38,8 @@ def send_verification_email_async(user_email, verification_code):
     import smtplib
     from email.mime.text import MIMEText
     from email.mime.multipart import MIMEMultipart
+    import requests
+    import json
     
     # Get email configuration BEFORE creating the thread
     mail_server = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
@@ -52,42 +54,71 @@ def send_verification_email_async(user_email, verification_code):
                 logger.error('Email configuration missing in async thread')
                 return False
             
-            # Create message
-            msg = MIMEMultipart('alternative')
-            msg['Subject'] = 'Verify your Monastery360 account'
-            msg['From'] = mail_sender
-            msg['To'] = user_email
+            # Try multiple email methods
+            success = False
             
-            # Create HTML content
-            html_content = f'''
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-                <h2 style="color: #f1683a;">Welcome to Monastery360!</h2>
-                <p>Thank you for signing up. To complete your registration, please use the following verification code:</p>
-                <div style="background-color: #f8f8f8; padding: 15px; text-align: center; border-radius: 5px; margin: 20px 0;">
-                    <h1 style="color: #f1683a; letter-spacing: 5px; margin: 0;">{verification_code}</h1>
-                </div>
-                <p>This code will expire in 10 minutes.</p>
-                <p>If you didn't request this verification, please ignore this email.</p>
-                <p>Best regards,<br>The Monastery360 Team</p>
-            </div>
-            '''
+            # Method 1: Try Gmail SMTP with different ports
+            try:
+                logger.info(f'Attempting Gmail SMTP to {user_email}')
+                logger.info(f'Using server: {mail_server}:{mail_port}, username: {mail_username}')
+                
+                # Try port 587 with TLS first (more likely to work on cloud platforms)
+                with smtplib.SMTP('smtp.gmail.com', 587, timeout=15) as server:
+                    server.starttls()
+                    server.login(mail_username, mail_password)
+                    
+                    # Create message
+                    msg = MIMEMultipart('alternative')
+                    msg['Subject'] = 'Verify your Monastery360 account'
+                    msg['From'] = mail_sender
+                    msg['To'] = user_email
+                    
+                    # Create HTML content
+                    html_content = f'''
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <h2 style="color: #f1683a;">Welcome to Monastery360!</h2>
+                        <p>Thank you for signing up. To complete your registration, please use the following verification code:</p>
+                        <div style="background-color: #f8f8f8; padding: 15px; text-align: center; border-radius: 5px; margin: 20px 0;">
+                            <h1 style="color: #f1683a; letter-spacing: 5px; margin: 0;">{verification_code}</h1>
+                        </div>
+                        <p>This code will expire in 10 minutes.</p>
+                        <p>If you didn't request this verification, please ignore this email.</p>
+                        <p>Best regards,<br>The Monastery360 Team</p>
+                    </div>
+                    '''
+                    
+                    html_part = MIMEText(html_content, 'html')
+                    msg.attach(html_part)
+                    
+                    server.send_message(msg)
+                    logger.info(f'Successfully sent verification email to {user_email} via Gmail SMTP')
+                    success = True
+                    
+            except Exception as smtp_error:
+                logger.error(f'Gmail SMTP failed: {str(smtp_error)}')
+                
+                # Method 2: Try using a webhook/API service as fallback
+                try:
+                    logger.info(f'Attempting webhook email to {user_email}')
+                    from .email_webhook import send_email_via_webhook
+                    
+                    if send_email_via_webhook(user_email, verification_code):
+                        logger.info(f'Successfully sent email via webhook to {user_email}')
+                        success = True
+                    else:
+                        logger.error(f'Webhook email failed for {user_email}')
+                    
+                except Exception as webhook_error:
+                    logger.error(f'Webhook email failed: {str(webhook_error)}')
             
-            html_part = MIMEText(html_content, 'html')
-            msg.attach(html_part)
-            
-            # Send email using direct SMTP
-            logger.info(f'Attempting to send email to {user_email} via direct SMTP')
-            logger.info(f'Using server: {mail_server}:{mail_port}, username: {mail_username}')
-            
-            with smtplib.SMTP_SSL(mail_server, mail_port, timeout=10) as server:
-                server.login(mail_username, mail_password)
-                server.send_message(msg)
-            
-            logger.info(f'Successfully sent verification email to {user_email}')
+            if not success:
+                logger.error(f'All email methods failed for {user_email}')
+                return False
+                
             return True
             
         except Exception as e:
-            logger.error(f'Direct SMTP email sending failed: {str(e)}')
+            logger.error(f'Email sending failed: {str(e)}')
             logger.error(f'Error type: {type(e).__name__}')
             return False
     
