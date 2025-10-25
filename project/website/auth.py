@@ -4,6 +4,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from . import db
 from flask_login import login_user, login_required, logout_user, current_user
 from .email_utils import send_verification_email
+import logging
+
+logger = logging.getLogger('email_utils')
 
 
 auth = Blueprint('auth', __name__)
@@ -226,11 +229,13 @@ def test_email():
         test_code = "123456"
         test_email = "karthikjanardhan5@student.sfit.ac.in"  # Use the actual email from logs
         
+        logger.info(f'Testing email sending to {test_email}')
         if send_verification_email(test_email, test_code):
             return jsonify({'success': True, 'message': 'Test email sent successfully'})
         else:
             return jsonify({'success': False, 'message': 'Failed to send test email'})
     except Exception as e:
+        logger.error(f'Test email error: {str(e)}')
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
 
 @auth.route('/check-email-config')

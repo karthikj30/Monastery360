@@ -39,15 +39,15 @@ def send_verification_email_async(user_email, verification_code):
     from email.mime.text import MIMEText
     from email.mime.multipart import MIMEMultipart
     
+    # Get email configuration BEFORE creating the thread
+    mail_server = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
+    mail_port = current_app.config.get('MAIL_PORT', 465)
+    mail_username = current_app.config.get('MAIL_USERNAME')
+    mail_password = current_app.config.get('MAIL_PASSWORD')
+    mail_sender = current_app.config.get('MAIL_DEFAULT_SENDER', mail_username)
+    
     def send_email_direct():
         try:
-            # Get email configuration
-            mail_server = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
-            mail_port = current_app.config.get('MAIL_PORT', 465)
-            mail_username = current_app.config.get('MAIL_USERNAME')
-            mail_password = current_app.config.get('MAIL_PASSWORD')
-            mail_sender = current_app.config.get('MAIL_DEFAULT_SENDER', mail_username)
-            
             if not mail_username or not mail_password:
                 logger.error('Email configuration missing in async thread')
                 return False
@@ -77,6 +77,7 @@ def send_verification_email_async(user_email, verification_code):
             
             # Send email using direct SMTP
             logger.info(f'Attempting to send email to {user_email} via direct SMTP')
+            logger.info(f'Using server: {mail_server}:{mail_port}, username: {mail_username}')
             
             with smtplib.SMTP_SSL(mail_server, mail_port, timeout=10) as server:
                 server.login(mail_username, mail_password)
@@ -87,6 +88,7 @@ def send_verification_email_async(user_email, verification_code):
             
         except Exception as e:
             logger.error(f'Direct SMTP email sending failed: {str(e)}')
+            logger.error(f'Error type: {type(e).__name__}')
             return False
     
     # Start email sending in a separate thread
