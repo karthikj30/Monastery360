@@ -97,16 +97,16 @@ def sign_up():
             # Try to send verification email
             email_sent = send_verification_email(email, verification_code)
             
+            # Always store the verification code in session as backup
+            session['email_for_verification'] = email
+            session['verification_code'] = verification_code
+            
             if email_sent:
-                session['email_for_verification'] = email
                 flash('Please check your email for verification code.', category='success')
-                return redirect(url_for('auth.verify_email'))
             else:
-                # If email fails, still allow user to proceed with manual verification
-                session['email_for_verification'] = email
-                session['verification_code'] = verification_code  # Store code in session as backup
-                flash('Email service temporarily unavailable. Please contact support for verification.', category='warning')
-                return redirect(url_for('auth.verify_email'))
+                flash('Email service temporarily unavailable. Please check the debug page for your verification code.', category='warning')
+            
+            return redirect(url_for('auth.verify_email'))
 
     return render_template("sign_up.html", user=current_user)
 
@@ -262,6 +262,42 @@ def check_email_config():
         })
     except Exception as e:
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
+
+@auth.route('/debug-otp')
+def debug_otp():
+    """Debug endpoint to show current OTP codes"""
+    try:
+        from flask import session
+        from .models import User
+        
+        # Get current verification codes from database
+        pending_users = User.query.filter_by(is_verified=False).all()
+        
+        otp_codes = []
+        for user in pending_users:
+            if user.verification_code and user.verification_code_timestamp:
+                from datetime import datetime, timedelta
+                # Check if code is still valid (within 10 minutes)
+                if datetime.now() - user.verification_code_timestamp <= timedelta(minutes=10):
+                    otp_codes.append({
+                        'email': user.email,
+                        'code': user.verification_code,
+                        'timestamp': user.verification_code_timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+                        'expires_in': f"{10 - int((datetime.now() - user.verification_code_timestamp).total_seconds() / 60)} minutes"
+                    })
+        
+        return jsonify({
+            'success': True,
+            'otp_codes': otp_codes,
+            'message': f'Found {len(otp_codes)} active OTP codes'
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error: {str(e)}'})
+
+@auth.route('/debug-otp-page')
+def debug_otp_page():
+    """Debug page to show current OTP codes in a user-friendly format"""
+    return render_template('debug_otp.html')
 
 @auth.route('/update-coins', methods=['POST'])
 @login_required

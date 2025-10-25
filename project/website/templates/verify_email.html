@@ -111,6 +111,15 @@
     <a href="{{ url_for('auth.resend_verification') }}" class="resend-link" id="resend-link">
         Didn't receive the code? Resend
     </a>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #f1683a;">
+        <p style="margin: 0; color: #666; font-size: 14px;">
+            <strong>Having trouble receiving emails?</strong><br>
+            <a href="{{ url_for('auth.debug_otp_page') }}" style="color: #f1683a; text-decoration: none;">
+                🔍 Check Debug Page for OTP Code
+            </a>
+        </p>
+    </div>
 </div>
 
 <script>

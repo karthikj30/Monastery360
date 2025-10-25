@@ -72,6 +72,12 @@ def send_via_http_email(user_email, verification_code):
         logger.info(f'Email would be sent to {user_email}')
         logger.info(f'Email content: {email_content}')
         
+        # Print to console for easy access
+        print(f"\n{'='*60}")
+        print(f"EMAIL OTP FOR {user_email}: {verification_code}")
+        print(f"This code expires in 10 minutes")
+        print(f"{'='*60}\n")
+        
         # For now, return True to simulate successful sending
         # In production, replace this with actual HTTP email service call
         return True

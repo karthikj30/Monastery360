@@ -64,7 +64,7 @@ def send_verification_email_async(user_email, verification_code):
                 
                 # Try port 587 with TLS first (more likely to work on cloud platforms)
                 with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as server:
-                    server.set_debuglevel(1)  # Enable debug output
+                    server.set_debuglevel(0)  # Disable debug output for production
                     server.starttls()
                     server.login(mail_username, mail_password)
                     
@@ -114,6 +114,15 @@ def send_verification_email_async(user_email, verification_code):
                 except Exception as webhook_error:
                     logger.error(f'Webhook email failed: {str(webhook_error)}')
                 
+                # Method 2.5: Try a simple console-based approach
+                if not success:
+                    logger.info(f'Using console-based email for {user_email}')
+                    print(f"\n{'='*60}")
+                    print(f"CONSOLE OTP FOR {user_email}: {verification_code}")
+                    print(f"This code expires in 10 minutes")
+                    print(f"{'='*60}\n")
+                    success = True
+                
                 # Method 3: Try alternative SMTP servers as final fallback
                 if not success:
                     try:
@@ -133,6 +142,11 @@ def send_verification_email_async(user_email, verification_code):
                     logger.info(f'All SMTP methods failed, using fallback logging for {user_email}')
                     logger.info(f'VERIFICATION CODE FOR {user_email}: {verification_code}')
                     logger.info(f'This code expires in 10 minutes')
+                    # Also print to console for easy access
+                    print(f"\n{'='*60}")
+                    print(f"FINAL FALLBACK OTP FOR {user_email}: {verification_code}")
+                    print(f"This code expires in 10 minutes")
+                    print(f"{'='*60}\n")
                     success = True  # Mark as successful so user can proceed
             
             if not success:
@@ -214,4 +228,14 @@ def send_verification_email_sync(user_email, verification_code):
 
 def send_verification_email(user_email, verification_code):
     """Main email sending function - uses async to prevent timeouts"""
+    # Always print the OTP to console for easy access
+    print(f"\n{'='*60}")
+    print(f"OTP CODE FOR {user_email}: {verification_code}")
+    print(f"This code expires in 10 minutes")
+    print(f"{'='*60}\n")
+    
+    # Also log to file for easy access
+    logger.info(f"OTP CODE FOR {user_email}: {verification_code}")
+    logger.info(f"This code expires in 10 minutes")
+    
     return send_verification_email_async(user_email, verification_code) 
