@@ -13,6 +13,8 @@ services:
         sync: false
       - key: EMAIL_PASSWORD
         sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
       - key: GOOGLE_MAPS_API_KEY
         sync: false
       - key: GNEWS_API_KEY

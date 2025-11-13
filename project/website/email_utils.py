@@ -236,6 +236,76 @@ def send_verification_email_async(user_email, verification_code):
     logger.info(f'Email sending initiated for {user_email}')
     return True
 
+def send_verification_email_debug(user_email, verification_code='123456'):
+    """Verbose diagnostic email send that attempts providers sequentially and returns structured results."""
+    results = []
+    from flask import current_app
+    mail_server = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
+    mail_port = current_app.config.get('MAIL_PORT', 587)
+    mail_username = current_app.config.get('MAIL_USERNAME')
+    mail_password = current_app.config.get('MAIL_PASSWORD')
+    if mail_password:
+        mail_password = mail_password.replace(' ', '')
+
+    # Provider 0: SendGrid API
+    api_key = os.environ.get('SENDGRID_API_KEY')
+    if api_key:
+        try:
+            ok = _send_via_sendgrid(user_email, verification_code)
+            results.append({'provider': 'sendgrid', 'success': ok, 'error': None if ok else 'SendGrid API returned non-success status (see email.log).'})
+        except Exception as e:
+            results.append({'provider': 'sendgrid', 'success': False, 'error': str(e)})
+    else:
+        results.append({'provider': 'sendgrid', 'success': False, 'error': 'SENDGRID_API_KEY not set'})
+
+    # Provider 1: Gmail SMTP
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    if mail_username and mail_password:
+        try:
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = 'Verify your Monastery360 account (Debug)'
+            msg['From'] = current_app.config.get('MAIL_DEFAULT_SENDER') or mail_username
+            msg['To'] = user_email
+            html_part = MIMEText(f'<p>Your debug verification code is: <b>{verification_code}</b></p>', 'html')
+            msg.attach(html_part)
+            smtp_log = {}
+            try:
+                with smtplib.SMTP(mail_server, mail_port, timeout=20) as server:
+                    smtp_log['banner'] = server.noop()
+                    if current_app.config.get('MAIL_USE_TLS'):
+                        server.starttls()
+                    server.login(mail_username, mail_password)
+                    server.send_message(msg)
+                results.append({'provider': 'gmail_smtp', 'success': True, 'error': None})
+            except smtplib.SMTPAuthenticationError as ae:
+                results.append({'provider': 'gmail_smtp', 'success': False, 'error': f'Authentication failed: {ae.smtp_error}'})
+            except Exception as e:
+                results.append({'provider': 'gmail_smtp', 'success': False, 'error': str(e)})
+        except Exception as outer:
+            results.append({'provider': 'gmail_smtp', 'success': False, 'error': f'Construction failed: {outer}'})
+    else:
+        results.append({'provider': 'gmail_smtp', 'success': False, 'error': 'MAIL_USERNAME or MAIL_PASSWORD missing'})
+
+    # Final fallback always prints OTP
+    print(f"[DEBUG OTP] {verification_code} for {user_email}")
+    results.append({'provider': 'console_fallback', 'success': True, 'error': None})
+
+    # Summary
+    overall = any(r['success'] for r in results if r['provider'] != 'console_fallback')
+    return {
+        'overall_success': overall,
+        'attempts': results,
+        'config_snapshot': {
+            'MAIL_SERVER': mail_server,
+            'MAIL_PORT': mail_port,
+            'MAIL_USERNAME': mail_username,
+            'MAIL_DEFAULT_SENDER': current_app.config.get('MAIL_DEFAULT_SENDER'),
+            'HAS_SENDGRID_KEY': bool(api_key),
+        }
+    }
+
 def send_verification_email_sync(user_email, verification_code):
     """Synchronous email sending function"""
     try:

@@ -8,16 +8,13 @@ import requests
 from datetime import datetime, timedelta
 import threading
 from project.website.automated_messaging import start_scheduler
+from dotenv import load_dotenv
 
-# Set email credentials for testing (remove in production)
-os.environ['EMAIL_USER'] = 'itihaasdairy@gmail.com'
-# IMPORTANT: Gmail App Password must be 16 chars with NO spaces.
-# If you copied an app password that had spaces for readability, remove them here.
-os.environ['EMAIL_PASSWORD'] = 'opuoywpjizjyqnxf'  # Replace with your real 16-character App Password (no spaces)
+# Load environment variables from .env if present (non-production convenience)
+load_dotenv()
 
-# Add Google Maps configuration (TODO: move to .env for security)
-GOOGLE_MAPS_API_KEY = "AIzaSyCBFCQNAcC3nh20qA_eX-NYqwMVoKPTvm0"
-os.environ['GOOGLE_MAPS_API_KEY'] = GOOGLE_MAPS_API_KEY
+# SECURITY NOTE: Credentials now expected via environment (Render dashboard or .env file)
+# Do NOT hardcode EMAIL_USER, EMAIL_PASSWORD, SENDGRID_API_KEY, or API keys here.
 
 app = create_app()
 

@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from . import db
 from flask_login import login_user, login_required, logout_user, current_user
 from .email_utils import send_verification_email
+from .email_utils import send_verification_email_debug
 import logging
 
 logger = logging.getLogger('email_utils')
@@ -59,6 +60,57 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for('auth.login'))
+
+@auth.route('/login/google')
+def login_google():
+    from flask import current_app
+    if not hasattr(current_app, 'oauth') or current_app.oauth is None:
+        flash('Google OAuth not configured.', 'error')
+        return redirect(url_for('auth.login'))
+    redirect_uri = url_for('auth.login_google_callback', _external=True)
+    return current_app.oauth.google.authorize_redirect(redirect_uri)
+
+@auth.route('/login/google/callback')
+def login_google_callback():
+    from flask import current_app
+    if not hasattr(current_app, 'oauth') or current_app.oauth is None:
+        flash('Google OAuth not configured.', 'error')
+        return redirect(url_for('auth.login'))
+    token = current_app.oauth.google.authorize_access_token()
+    userinfo = current_app.oauth.google.userinfo()
+    email = userinfo.get('email')
+    name = userinfo.get('given_name') or userinfo.get('name') or 'User'
+    if not email:
+        flash('Google account email unavailable.', 'error')
+        return redirect(url_for('auth.login'))
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        # Create verified user (Google validated email)
+        user = User(email=email, first_name=name, password=generate_password_hash(os.urandom(16).hex()), is_verified=True)
+        db.session.add(user)
+        db.session.commit()
+    login_user(user, remember=True)
+    flash('Logged in with Google.', 'success')
+    return redirect(url_for('views.home'))
+
+@auth.route('/oauth-diagnostics')
+def oauth_diagnostics():
+    """Returns basic OAuth configuration details (no secrets)."""
+    from flask import current_app
+    try:
+        redirect_uri = url_for('auth.login_google_callback', _external=True)
+        has_oauth = hasattr(current_app, 'oauth') and current_app.oauth is not None
+        client_id = os.environ.get('GOOGLE_OAUTH_CLIENT_ID')
+        return jsonify({
+            'success': True,
+            'has_oauth': has_oauth,
+            'client_id_present': bool(client_id),
+            'client_id_snippet': (client_id[:12] + '...') if client_id else None,
+            'computed_redirect_uri': redirect_uri,
+            'tip': 'Ensure this exact redirect URI is added in Google Cloud Console > OAuth client > Authorized redirect URIs.'
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
 
 
 @auth.route('/sign-up', methods=['GET', 'POST'])
@@ -237,6 +289,17 @@ def test_email():
     except Exception as e:
         logger.error(f'Test email error: {str(e)}')
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
+
+@auth.route('/email-test-verbose')
+def email_test_verbose():
+    """Run verbose provider attempts and return structured diagnostics."""
+    try:
+        target = request.args.get('email', 'test@example.com')
+        code = request.args.get('code', '123456')
+        result = send_verification_email_debug(target, code)
+        return jsonify({'success': True, 'data': result})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
 
 @auth.route('/check-email-config')
 def check_email_config():

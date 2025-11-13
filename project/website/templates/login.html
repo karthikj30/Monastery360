@@ -179,6 +179,10 @@ h1 {
             </div>
             <button type="submit" class="btn btn-primary">{{ _('Login') }}</button>
         </form>
+        <div class="text-center text-white-50 my-3">or</div>
+        <a href="{{ url_for('auth.login_google') }}" class="btn btn-outline-light w-100" style="border-color:#f1683a; color:#f1683a;">
+            Continue with Google
+        </a>
         <div class="register-link">
             <p>{{ _('no_account') }} <a href="/sign-up">{{ _('Sign Up') }}</a></p>
         </div>

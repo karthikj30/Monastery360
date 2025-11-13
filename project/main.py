@@ -31,6 +31,12 @@ if not GNEWS_API_KEY:
     print("WARNING: GNEWS_API_KEY not set. News feature will return empty results.")
 GNEWS_API_URL = "https://gnews.io/api/v4/search"
 
+# Google OAuth configuration
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get('677666426804-mi33l86q29o7qhcv2f85dgt4dmi2i2ho.apps.googleusercontent.com')
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get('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')
+if not GOOGLE_OAUTH_CLIENT_ID or not GOOGLE_OAUTH_CLIENT_SECRET:
+    print("WARNING: GOOGLE_OAUTH_CLIENT_ID/GOOGLE_OAUTH_CLIENT_SECRET not set. Google OAuth features will not work until configured.")
+
 # --------------------------
 # Create Flask App
 # --------------------------

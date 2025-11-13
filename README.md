@@ -225,10 +225,23 @@ monastery360/
 - `GOOGLE_MAPS_API_KEY`: Google Maps API key
 - `GNEWS_API_KEY`: GNews API key for news integration
 - `SENDGRID_API_KEY` (optional): If set, SendGrid will be tried first for email delivery.
+- `GOOGLE_OAUTH_CLIENT_ID`: Google OAuth 2.0 Client ID (do NOT commit).
+- `GOOGLE_OAUTH_CLIENT_SECRET`: Google OAuth 2.0 Client Secret (do NOT commit).
+
+### Google OAuth Setup
+1. Create credentials in Google Cloud Console (OAuth Client ID: Web application).
+2. Authorized redirect URI must include: `http://localhost:5000/login/google/callback` (and your production domain variant).
+3. Export environment variables before running:
+```bash
+export GOOGLE_OAUTH_CLIENT_ID='your-client-id.apps.googleusercontent.com'
+export GOOGLE_OAUTH_CLIENT_SECRET='your-client-secret'
+```
+4. Start app and visit `/login/google` to authenticate.
+5. On first login the user is auto-created and marked verified (email trusted via Google).
 
 ### Email Delivery Order
-1. SendGrid API (if `SENDGRID_API_KEY` is present)
-2. Gmail SMTP (port 587 TLS)
+1. SendGrid Web API (if `SENDGRID_API_KEY` present) — fastest, preferred
+2. Gmail SMTP (port 587 TLS) — legacy fallback
 3. Webhook fallback (if configured)
 4. Console + log (always prints OTP so user can proceed)
 
@@ -238,6 +251,18 @@ Use the following endpoints to debug:
 - `/email-diagnostics` deep connectivity + environment report (DNS, TCP, TLS, env var presence)
 
 If you see `Email configuration missing in async thread`, ensure `EMAIL_USER` and `EMAIL_PASSWORD` are exported BEFORE starting the app.
+
+### Render Deployment (Email & SendGrid)
+Set environment variables in Render dashboard (do NOT store secrets in repo):
+`EMAIL_USER`, `EMAIL_PASSWORD` (optional if using only SendGrid), `SENDGRID_API_KEY`, `GOOGLE_MAPS_API_KEY`, `GNEWS_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`.
+
+`render.yaml` includes placeholders; you provide the values via Render UI. Once `SENDGRID_API_KEY` is present the app automatically prefers SendGrid API for verification emails.
+
+Test after deploy:
+```bash
+curl -s https://YOUR-RENDER-DOMAIN/email-test-verbose?email=you@yourdomain.com\&code=123456 | jq
+```
+Expect: provider `sendgrid` success true.
 
 ### Database Configuration
 The application uses SQLite by default for development. For production, you can configure other databases like PostgreSQL or MySQL.
