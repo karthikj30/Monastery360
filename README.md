@@ -221,9 +221,23 @@ monastery360/
 ### Environment Variables
 - `SECRET_KEY`: Flask secret key for session management
 - `EMAIL_USER`: Gmail address for sending emails
-- `EMAIL_PASSWORD`: Gmail app password
+- `EMAIL_PASSWORD`: Gmail App Password (16 characters, no spaces). Enable 2-Step Verification in Gmail, generate an App Password (Mail / Other), and copy it WITHOUT spaces. If you paste with spaces the code sanitizes them, but length must still be 16.
 - `GOOGLE_MAPS_API_KEY`: Google Maps API key
 - `GNEWS_API_KEY`: GNews API key for news integration
+- `SENDGRID_API_KEY` (optional): If set, SendGrid will be tried first for email delivery.
+
+### Email Delivery Order
+1. SendGrid API (if `SENDGRID_API_KEY` is present)
+2. Gmail SMTP (port 587 TLS)
+3. Webhook fallback (if configured)
+4. Console + log (always prints OTP so user can proceed)
+
+### Email Diagnostics
+Use the following endpoints to debug:
+- `/check-email-config` basic config snapshot
+- `/email-diagnostics` deep connectivity + environment report (DNS, TCP, TLS, env var presence)
+
+If you see `Email configuration missing in async thread`, ensure `EMAIL_USER` and `EMAIL_PASSWORD` are exported BEFORE starting the app.
 
 ### Database Configuration
 The application uses SQLite by default for development. For production, you can configure other databases like PostgreSQL or MySQL.

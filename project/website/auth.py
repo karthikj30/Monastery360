@@ -263,6 +263,53 @@ def check_email_config():
     except Exception as e:
         return jsonify({'success': False, 'message': f'Error: {str(e)}'})
 
+@auth.route('/email-diagnostics')
+def email_diagnostics():
+    """Deep diagnostics: environment, connectivity, provider readiness."""
+    import os, socket, ssl, time
+    from flask import current_app
+    diagnostics = {}
+    host = current_app.config.get('MAIL_SERVER', 'smtp.gmail.com')
+    port = current_app.config.get('MAIL_PORT', 587)
+    start = time.time()
+    # Check DNS resolution
+    try:
+        dns_ip = socket.gethostbyname(host)
+        diagnostics['dns_resolution'] = {'status': 'ok', 'ip': dns_ip}
+    except Exception as e:
+        diagnostics['dns_resolution'] = {'status': 'error', 'error': str(e)}
+    # Check TCP connectivity
+    try:
+        s = socket.create_connection((host, port), timeout=5)
+        diagnostics['tcp_connect'] = {'status': 'ok', 'peer': s.getpeername()}
+        if current_app.config.get('MAIL_USE_TLS'):
+            context = ssl.create_default_context()
+            with context.wrap_socket(s, server_hostname=host) as tls_sock:
+                diagnostics['starttls'] = {'status': 'ok', 'cipher': tls_sock.cipher()}
+        else:
+            s.close()
+    except Exception as e:
+        diagnostics['tcp_connect'] = {'status': 'error', 'error': str(e)}
+    # Env vars
+    email_user = os.environ.get('EMAIL_USER')
+    email_password = os.environ.get('EMAIL_PASSWORD')
+    sendgrid_key = os.environ.get('SENDGRID_API_KEY')
+    diagnostics['env'] = {
+        'EMAIL_USER': 'set' if email_user else 'missing',
+        'EMAIL_PASSWORD': 'set' if email_password else 'missing',
+        'EMAIL_PASSWORD_length': len(email_password.replace(' ', '')) if email_password else 0,
+        'SENDGRID_API_KEY': 'set' if sendgrid_key else 'missing'
+    }
+    diagnostics['config'] = {
+        'MAIL_SERVER': host,
+        'MAIL_PORT': port,
+        'MAIL_USE_TLS': current_app.config.get('MAIL_USE_TLS'),
+        'MAIL_USE_SSL': current_app.config.get('MAIL_USE_SSL'),
+        'MAIL_DEFAULT_SENDER': current_app.config.get('MAIL_DEFAULT_SENDER')
+    }
+    diagnostics['duration_ms'] = int((time.time() - start) * 1000)
+    return jsonify({'success': True, 'diagnostics': diagnostics})
+
 @auth.route('/debug-otp')
 def debug_otp():
     """Debug endpoint to show current OTP codes"""

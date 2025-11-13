@@ -4,6 +4,9 @@ import logging
 import os
 import threading
 import time
+import socket
+import json
+import requests
 
 mail = Mail()
 
@@ -31,6 +34,48 @@ def setup_email_logging():
     return logger
 
 logger = setup_email_logging()
+
+def _send_via_sendgrid(user_email, verification_code):
+    """Attempt to send email via SendGrid API if SENDGRID_API_KEY present."""
+    api_key = os.environ.get('SENDGRID_API_KEY')
+    if not api_key:
+        return False
+    try:
+        logger.info(f'Attempting SendGrid email to {user_email}')
+        sendgrid_url = 'https://api.sendgrid.com/v3/mail/send'
+        payload = {
+            'personalizations': [{
+                'to': [{'email': user_email}],
+                'subject': 'Verify your Monastery360 account'
+            }],
+            'from': {'email': current_app.config.get('MAIL_DEFAULT_SENDER') or os.environ.get('EMAIL_USER')},
+            'content': [{
+                'type': 'text/html',
+                'value': f"""
+                <div style='font-family: Arial, sans-serif; max-width:600px; margin:0 auto;'>
+                  <h2 style='color:#f1683a;'>Welcome to Monastery360!</h2>
+                  <p>Your verification code:</p>
+                  <div style='background:#f8f8f8; padding:15px; text-align:center; border-radius:5px; margin:20px 0;'>
+                    <h1 style='color:#f1683a; letter-spacing:5px; margin:0;'>{verification_code}</h1>
+                  </div>
+                  <p>This code expires in 10 minutes.</p>
+                </div>
+                """
+            }]
+        }
+        headers = {
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json'
+        }
+        resp = requests.post(sendgrid_url, headers=headers, data=json.dumps(payload), timeout=15)
+        if resp.status_code in (200, 202):
+            logger.info(f'Successfully sent verification email to {user_email} via SendGrid')
+            return True
+        logger.error(f'SendGrid failed ({resp.status_code}): {resp.text}')
+        return False
+    except Exception as e:
+        logger.error(f'SendGrid exception: {e}')
+        return False
 
 def send_verification_email_async(user_email, verification_code):
     """Send email in a separate thread to prevent worker timeouts"""
@@ -63,10 +108,15 @@ def send_verification_email_async(user_email, verification_code):
             # Try multiple email methods
             success = False
             
-            # Method 1: Try Gmail SMTP with different ports
+            # Method 0: Try SendGrid first if API key present
+            if _send_via_sendgrid(user_email, verification_code):
+                success = True
+
+            # Method 1: Try Gmail SMTP with different ports (skip if already successful)
             try:
-                logger.info(f'Attempting Gmail SMTP to {user_email}')
-                logger.info(f'Using server: {mail_server}:{mail_port}, username: {mail_username}')
+                if not success:
+                    logger.info(f'Attempting Gmail SMTP to {user_email}')
+                    logger.info(f'Using server: {mail_server}:{mail_port}, username: {mail_username}')
                 
                 # Try port 587 with TLS first (more likely to work on cloud platforms)
                 with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as server:
@@ -102,9 +152,10 @@ def send_verification_email_async(user_email, verification_code):
                     html_part = MIMEText(html_content, 'html')
                     msg.attach(html_part)
                     
-                    server.send_message(msg)
-                    logger.info(f'Successfully sent verification email to {user_email} via Gmail SMTP')
-                    success = True
+                    if not success:  # Only attempt SMTP send if previous method failed
+                        server.send_message(msg)
+                        logger.info(f'Successfully sent verification email to {user_email} via Gmail SMTP')
+                        success = True
                     
             except Exception as smtp_error:
                 logger.error(f'Gmail SMTP failed: {str(smtp_error)}')
