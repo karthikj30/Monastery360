@@ -45,6 +45,11 @@ def create_app(config_class=config.Config):  # Updated to use config.Config
     # Mail settings
     email_user = os.environ.get('EMAIL_USER')
     email_password = os.environ.get('EMAIL_PASSWORD')
+    if email_password:
+        # Remove spaces users sometimes copy into 16-char Gmail App Passwords
+        email_password = email_password.replace(' ', '')
+        if len(email_password) != 16:
+            print("WARNING: EMAIL_PASSWORD (after sanitizing spaces) is not 16 characters. Check Gmail App Password.")
     
     if not email_user or not email_password:
         print("WARNING: Email credentials not set! Please set EMAIL_USER and EMAIL_PASSWORD environment variables.")

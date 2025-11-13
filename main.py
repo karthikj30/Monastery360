@@ -11,7 +11,9 @@ from project.website.automated_messaging import start_scheduler
 
 # Set email credentials for testing (remove in production)
 os.environ['EMAIL_USER'] = 'itihaasdairy@gmail.com'
-os.environ['EMAIL_PASSWORD'] = 'opuo ywpj izjy qnxf'  # Replace with the 16-character App Password you generated
+# IMPORTANT: Gmail App Password must be 16 chars with NO spaces.
+# If you copied an app password that had spaces for readability, remove them here.
+os.environ['EMAIL_PASSWORD'] = 'opuoywpjizjyqnxf'  # Replace with your real 16-character App Password (no spaces)
 
 # Add Google Maps configuration (TODO: move to .env for security)
 GOOGLE_MAPS_API_KEY = "AIzaSyCBFCQNAcC3nh20qA_eX-NYqwMVoKPTvm0"

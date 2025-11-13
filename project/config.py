@@ -11,7 +11,9 @@ class Config:
     MAIL_USE_TLS = True
     MAIL_USE_SSL = False
     MAIL_USERNAME = os.environ.get('EMAIL_USER', 'itihaasdairy@gmail.com')
-    MAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD', 'opuo ywpj izjy qnxf')
+    # Sanitize Gmail App Password (remove spaces if user copied with spaces)
+    _raw_mail_password = os.environ.get('EMAIL_PASSWORD', 'opuo ywpj izjy qnxf')
+    MAIL_PASSWORD = _raw_mail_password.replace(' ', '') if _raw_mail_password else None
     MAIL_DEFAULT_SENDER = os.environ.get('EMAIL_USER', 'itihaasdairy@gmail.com')
     MAIL_MAX_EMAILS = None
     MAIL_ASCII_ATTACHMENTS = False

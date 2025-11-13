@@ -1,0 +1,16 @@
+2025-11-13 14:05:27,985 - email_utils - INFO - OTP CODE FOR test@example.com: 123456
+2025-11-13 14:05:27,985 - email_utils - INFO - OTP CODE FOR test@example.com: 123456
+2025-11-13 14:05:27,985 - email_utils - INFO - This code expires in 10 minutes
+2025-11-13 14:05:27,985 - email_utils - INFO - This code expires in 10 minutes
+2025-11-13 14:05:28,046 - email_utils - ERROR - Email configuration missing in async thread
+2025-11-13 14:05:28,046 - email_utils - INFO - Email sending initiated for test@example.com
+2025-11-13 14:05:28,046 - email_utils - ERROR - Email configuration missing in async thread
+2025-11-13 14:05:28,046 - email_utils - INFO - Email sending initiated for test@example.com
+2025-11-13 14:07:18,740 - email_utils - INFO - OTP CODE FOR stashlopes27@gmail.com: 913828
+2025-11-13 14:07:18,741 - email_utils - INFO - This code expires in 10 minutes
+2025-11-13 14:07:18,741 - email_utils - ERROR - Email configuration missing in async thread
+2025-11-13 14:07:18,741 - email_utils - INFO - Email sending initiated for stashlopes27@gmail.com
+2025-11-13 14:11:15,495 - email_utils - INFO - OTP CODE FOR lopesstash515@gmail.com: 550470
+2025-11-13 14:11:15,495 - email_utils - INFO - This code expires in 10 minutes
+2025-11-13 14:11:15,495 - email_utils - ERROR - Email configuration missing in async thread
+2025-11-13 14:11:15,496 - email_utils - INFO - Email sending initiated for lopesstash515@gmail.com

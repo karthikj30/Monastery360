@@ -46,6 +46,12 @@ def send_verification_email_async(user_email, verification_code):
     mail_port = current_app.config.get('MAIL_PORT', 465)
     mail_username = current_app.config.get('MAIL_USERNAME')
     mail_password = current_app.config.get('MAIL_PASSWORD')
+    # Extra safety: strip spaces if any slipped through
+    if mail_password:
+        cleaned = mail_password.replace(' ', '')
+        if cleaned != mail_password:
+            logger.warning('Stripped spaces from MAIL_PASSWORD before SMTP login attempt.')
+            mail_password = cleaned
     mail_sender = current_app.config.get('MAIL_DEFAULT_SENDER', mail_username)
     
     def send_email_direct():
@@ -66,7 +72,12 @@ def send_verification_email_async(user_email, verification_code):
                 with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as server:
                     server.set_debuglevel(0)  # Disable debug output for production
                     server.starttls()
-                    server.login(mail_username, mail_password)
+                    try:
+                        server.login(mail_username, mail_password)
+                    except smtplib.SMTPAuthenticationError as auth_err:
+                        logger.error(f'SMTP authentication failed: {auth_err.smtp_error}')
+                        logger.error('Likely causes: (1) Incorrect Gmail App Password (2) App Password not generated (3) Account security blocks less secure access.')
+                        raise
                     
                     # Create message
                     msg = MIMEMultipart('alternative')
@@ -158,6 +169,11 @@ def send_verification_email_async(user_email, verification_code):
         except Exception as e:
             logger.error(f'Email sending failed: {str(e)}')
             logger.error(f'Error type: {type(e).__name__}')
+            # Provide targeted hints for common failures
+            if 'Authentication' in str(e) or 'XOAUTH2' in str(e):
+                logger.error('Hint: Ensure Gmail App Password (16 chars, no spaces) set as EMAIL_PASSWORD env variable.')
+            if 'timeout' in str(e).lower():
+                logger.error('Hint: Network timeout. Verify outbound SMTP (port 587) allowed by hosting provider.')
             return False
     
     # Start email sending in a separate thread
