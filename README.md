@@ -2,6 +2,58 @@
 
 <img width="1901" height="902" alt="image" src="https://github.com/user-attachments/assets/170aa44e-c2e0-44f9-8c0e-a3006ab88f66" />
 
+<!-- ARCH-OVERVIEW:START -->
+## 🏗️ Architecture at a Glance
+
+**Live app:** [monastery360-qzdt.onrender.com](https://monastery360-qzdt.onrender.com) (Render free tier, may take ~30 s to wake)
+
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    T["Traveller"] --> UI["Jinja templates · Bootstrap<br/>360° / VR views · Leaflet + Google Maps"]
+    UI --> APP["Flask app (blueprints)<br/>auth · views · guide · merchandise · payment · chatbot"]
+    APP --> DB[("SQLAlchemy (SQLite)<br/>users · tour packages · guides · merchandise · orders")]
+    APP --> I18N["Flask-Babel<br/>multi-language UI"]
+    APP --> NEWS["GNews API<br/>Sikkim news"]
+    APP --> MSG["Flask-Mail + WhatsApp (pywhatkit)<br/>scheduled messages"]
+    APP --> OA["Authlib OAuth sign-in"]
+    APP --> BOT["Menu-driven chatbot<br/>monastery info + transport tips"]
+```
+
+### Basic workflow
+
+1. Travellers explore Sikkim's monasteries through **360° / VR views**, descriptions and an **interactive map**.
+2. They sign in (email or OAuth) and book **tour packages** or **guides**.
+3. The **merchandise** shop has a cart, orders and a payment step.
+4. A **chatbot** lists monasteries, shows details and suggests the best way to get there.
+5. Booking confirmations and reminders go out by **email** and **WhatsApp** on a schedule. The interface is translated with Flask-Babel, and a news feed shows local updates.
+
+### Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, Flask-Migrate, Gunicorn |
+| Database | SQLite (SQLAlchemy ORM) |
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap, Leaflet, Google Maps API |
+| i18n | Flask-Babel |
+| Messaging | Flask-Mail, pywhatkit (WhatsApp), `schedule` |
+| Auth | Flask-Login, Authlib (OAuth) |
+| APIs | GNews API |
+| Hosting | Render (`render.yaml`, `Procfile`) |
+
+### Algorithms
+
+| Technique | Purpose |
+|---|---|
+| **Rule-based chatbot** (menu options) | Monastery information and travel help |
+| **Transport recommendation rule** | Taxi if the airport is within 15 km, otherwise train/bus then local transport |
+| **Scheduled jobs** | Automatic email and WhatsApp reminders |
+| **Cart and order totals** | Merchandise checkout |
+
+No machine-learning model is used.
+<!-- ARCH-OVERVIEW:END -->
+
 ## 🌟 Overview
 
 <img width="1906" height="904" alt="image" src="https://github.com/user-attachments/assets/779bf5ba-9a80-4c41-bb87-a19b6187a5ed" />
